@@ -1,27 +1,35 @@
 # Custom GUI Creator · English user guide
 
-[Downloads](https://github.com/kuna190/Custom-GUI-Creator/releases/tag/v1.2.0) · [Home](../README.md) · [Building from source](build.md)
+[Downloads](https://github.com/kuna190/Custom-GUI-Creator/releases/tag/v1.3.0) · [Home](../README.md) · [Building from source](build.md)
 
 ## 1. Choose what to install
 
-The editor requires 64-bit Windows 10 or 11, .NET Framework 4.8 and the Windows media components. Run the EXE from a normal folder. The editor includes the Fabric JAR and exports it when your selection needs it. You only need FFmpeg to run the developer tests.
+The editor requires 64-bit Windows 10 or 11, .NET Framework 4.8 and the Windows media components. Run the EXE from a normal folder. The editor includes all ten Fabric JARs and exports the matching one when needed. You only need FFmpeg to run the developer tests.
 
-The target game is **Minecraft Java Edition 1.21.10**. Use **Java 21** with **Fabric Loader** for features that require the mod. Loader 0.19.3 was used for the integration tests. The mod does not require Fabric API.
+Click the **Java 1.21.10** menu at the top of the editor. Choose the exact game version shown in your launcher before exporting. This one choice applies to every layout in your project. The editor sets the ZIP metadata and JAR name automatically.
+
+| Minecraft Java versions | Runtime for the game |
+| --- | --- |
+| 1.20.1 and 1.20.4 | Java 17 or later |
+| 1.20.6, 1.21, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10 and 1.21.11 | Java 21 or later |
+
+Use **Fabric Loader** for features that require a mod. The integration tests use Loader 0.19.3. Fabric API is optional. [Download a matching JAR](../README.md#downloads) or extract one using **Installation → Save mod JAR**. For example, exporting an animated 27-slot chest for **Java 1.21.4** produces `CustomGUI-chest_3-1.21.4.zip` and `Custom-GUI-Creator-1.3.0-Fabric-1.21.4.jar`. Switch versions and export again to make another pair with the same edits.
 
 | Desired effect | Resource pack ZIP | Client mod JAR |
 | --- | --- | --- |
-| Still image on an ordinary screen, such as a furnace | Required | Optional |
+| Still image on a screen with a separate background texture | Required | Optional |
+| Shared texture sheets in 1.20.1, including inventory, furnace and trading | Required | Required |
 | Animated GIF or video loop | Required | Required for playback |
 | Any specific chest size, including a still image | Required | Required |
 | Leave the original 2 × 2 crafting area visible inside a customized inventory | Required | Required |
 
-Without the mod, a regular animated screen shows its first frame. Chest layouts and the preserved crafting region use a separate drawing path. They need the mod even for still backgrounds.
+Without the mod, a regular animated screen shows its first frame. Chest layouts, shared sheets in 1.20.1 and the preserved crafting region use a separate drawing path. They need the mod even for still backgrounds.
 
 ## 2. Install a pack in the correct instance
 
 1. Close the game. With Prism Launcher, right-click the instance you play and open its Minecraft folder. Look for `mods` and `resourcepacks` beside `options.txt`. With another launcher, open the game directory for the profile you actually use.
-2. Place the exported ZIP in `resourcepacks` and leave it zipped. For a first test, use `Custom-GUI-Chest-27.zip` from the release.
-3. Put `Custom-GUI-Creator-1.2.0-Fabric-1.21.10.jar` in `mods` when needed. Move any older Kadr or duplicate Custom GUI Creator JAR outside that folder. You only need one copy for every pack.
+2. Place the exported ZIP in `resourcepacks` and leave it zipped. For a first test on 1.21.10, use `Custom-GUI-Chest-27-1.21.10.zip` from the release. On any other supported version, export the built-in lake with just **Chest · 27 slots** checked.
+3. Put the JAR whose filename ends with your exact game version into `mods` when needed. Move any older Kadr or duplicate Custom GUI Creator JAR outside that folder. One matching JAR plays all your packs in that instance.
 4. Launch the Fabric profile. Open **Options → Resource Packs**, enable your ZIP and move it above packs changing the same screens. Disable older experiments if you want their changes to disappear. Click **Done**.
 5. For the sample, open a single chest in Survival. The lake should move behind the slots. Compare it with a double chest and a crafting table, which should retain their previous appearance.
 
@@ -29,10 +37,11 @@ The Windows EXE is an editing tool. Keep it outside the game folders. The **Sour
 
 ## 3. Work with independent screens
 
-All 34 layouts begin unchecked. The editor displays a draft for the current layout, including an animated example if you have not selected a file.
+All layouts begin unchecked. Minecraft 1.20.1 has 33 available layouts. All other supported versions have 34. The editor displays a draft for the current layout, including an animated example if you have not selected a file.
 
 | Editor control | Action |
 | --- | --- |
+| **Java** version menu | Choose the Minecraft release for the entire project. |
 | **Layouts** | Open the layout list in a narrow window. |
 | **Search layouts…** | Search names, groups or internal IDs such as `chest_3` and `crafting_table`. |
 | **Add to ZIP** / **In ZIP** | Include or exclude the current layout. The checkbox beside its name does the same thing. |
@@ -42,7 +51,7 @@ All 34 layouts begin unchecked. The editor displays a draft for the current layo
 | **Reset** | Reset editing controls on the current layout. Other layouts keep their settings. |
 | **Export ZIP** | Save one pack containing the checked layouts. |
 
-**Example with three screens.** Check **Chest · 27 slots** and load a GIF. Check **Furnace** and load a JPG. Click **Crafting table** to preview it and leave its checkbox empty. The counter should read **2 / 34**. Switch between the chest and furnace to check their independent settings, then export. Crafting remains controlled by the game and your other packs.
+**Example with three screens.** Check **Chest · 27 slots** and load a GIF. Check **Furnace** and load a JPG. Click **Crafting table** to preview it and leave its checkbox empty. The counter should read **2 / 34** or **2 / 33** on Minecraft 1.20.1. Switch between the chest and furnace to check their independent settings, then export. Crafting remains controlled by the game and your other packs.
 
 ### Keep crafting unchanged
 
@@ -87,9 +96,13 @@ Start with **2×** quality and **15 FPS**. The editor offers 1× to 4× resoluti
 
 Use **Save project** to save a `.kadr` file. Use **Open project** to return to it. In a narrow window the labels may shorten to **Save** and **Open**.
 
+Version 1.3 saves your chosen Minecraft version. Older 1.2 projects open at 1.21.10. Use a new filename if you want to keep a copy for the older editor.
+
 The project records paths, selections, playback positions and settings for both checked and unchecked layouts. Keep the original media at those paths. If you move a file, restore it before opening the corresponding screen. For sharing, send the exported ZIP and the appropriate mod link. Project files contain local paths and do not bundle the source media.
 
 ## Supported layouts
+
+The Crafter is unavailable in 1.20.1. If you switch to 1.20.1, its checkbox is disabled and the ZIP skips that layout. Switch back to restore its selection and edits. The **Uncheck all** button clears your selection across versions.
 
 | Group | Layouts | Count |
 | --- | --- | ---: |
@@ -120,6 +133,7 @@ Screens using the same Minecraft layout share its background. This includes barr
 
 | Symptom | What to check |
 | --- | --- |
+| The game reports an incompatible pack or mod | Check the top-bar version against your launcher. Export again and replace the old ZIP and JAR in the same instance. |
 | Export button is disabled | Check at least one layout. Selecting a name only opens its editor. |
 | ZIP is missing from Minecraft | Check the instance’s `resourcepacks` folder. Open the ZIP and look for `pack.mcmeta` at its root. |
 | A chest is unchanged or animation is frozen | Check the exact game version, Fabric profile, single mod JAR and pack order. Verify **Single frame** is off and the selected chest size matches. |

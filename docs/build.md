@@ -1,45 +1,48 @@
-# Building Custom GUI Creator 1.2.0
+# Building Custom GUI Creator 1.3.0
 
 [Home](../README.md) · [User guide](guide.md)
 
-This project builds on Windows x64. The desktop editor is written in C# with WPF and .NET Framework 4.8. The client mod uses Java 21 and Fabric intermediary names for Minecraft 1.21.10. The build reuses local Prism Launcher libraries. Minecraft binaries are not included in this repository.
+The Windows x64 editor uses C#, WPF and .NET Framework 4.8. The build compiles a separate Fabric mod against each supported Minecraft client and embeds the resulting ten JARs in the EXE. This repository does not distribute Minecraft binaries.
 
-## Prepare a development machine
+## Requirements
 
 1. Install Git, a .NET SDK with Roslyn (8 or newer), .NET Framework 4.8 and JDK 21. The scripts use the .NET SDK under `C:\Program Files\dotnet\sdk` and framework assemblies under `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319`.
-2. In Prism Launcher, create or select a Minecraft Java 1.21.10 instance with Fabric Loader 0.19.3. Launch it once and close it. This creates the remapped client and caches the libraries needed to compile.
-3. For the media tests, install FFmpeg with H.264 encoding support. Either put `ffmpeg.exe` on PATH or pass its location to the test scripts. The editor uses Windows media components at runtime.
-4. Open PowerShell in the directory where you want the source checkout.
+2. In Prism Launcher, create a Fabric instance for each version listed in [versions.txt](../src/versions.txt). Start each one once to populate the library cache and produce the `client-intermediary.jar` files. Use Loader 0.19.3 for the integration tests. Fabric API is unnecessary.
+3. For the media tests, install FFmpeg with H.264 encoding support. The editor itself uses the Windows media components.
+
+## Build from the repository root
 
 ```powershell
-git clone https://github.com/kuna190/Custom-GUI-Creator.git
-Set-Location Custom-GUI-Creator
 $root = (Get-Location).Path
 & "$root\src\build.ps1"
 Set-Location $root
 ```
 
-The build produces `build\Custom-GUI-Creator.exe` and `build\Custom-GUI-Creator-1.2.0-Fabric-1.21.10.jar`. It compiles the Fabric mod first, generates the icon and embeds both files, the GUI definitions and the XAML in the executable.
+Look for `build\Custom-GUI-Creator.exe` and the ten `Custom-GUI-Creator-1.3.0-Fabric-<version>.jar` files. Each mod includes exactly one renderer mixin and declares its target game and minimum Java runtime in `fabric.mod.json`. The two oldest versions compile for Java 17 and the rest compile for Java 21.
 
-## Specify a custom installation
-
-If detection fails, identify the remapped client for the exact Minecraft version. Replace the JDK directory and instance name below with your own paths.
+### Build a single mod or rebuild the editor
 
 ```powershell
 $root = (Get-Location).Path
-$prism = Join-Path $env:APPDATA 'PrismLauncher'
-$jdk = 'C:\Program Files\Java\jdk-21'
-$client = Join-Path $prism 'instances\MyInstance\minecraft\.fabric\remappedJars\minecraft-1.21.10-0.19.3\client-intermediary.jar'
-Test-Path -LiteralPath $client
-& "$root\src\build.ps1" -Prism $prism -Jdk $jdk -Client $client
+& "$root\src\build.ps1" -Game 1.21.4 -OnlyMod
 Set-Location $root
 ```
 
-Use `-OnlyMod` to build just the JAR. Use `-SkipMod` to rebuild only the EXE when the correct JAR already exists in `build`. After changes to Java or `src/gui.txt`, run the full build so the embedded JAR matches the editor.
+Use `-OnlyMod` without `-Game` for every mod. Use `-SkipMod` for an editor-only rebuild with all ten current JARs already in `build`. After changing Java, the target table or the layout table, run a full build.
+
+### Alternate paths
+
+Pass `-Jdk` for a JDK 21 installation and `-Prism` for a different Prism data directory. Supply `-Clients` to look for version-specific compiled game dependencies before searching Prism instances. This example uses `D:\MC\clients\1.20.1\client-intermediary.jar` and the corresponding subfolders for the other versions.
+
+```powershell
+$root = (Get-Location).Path
+& "$root\src\build.ps1" -Prism "D:\Prism" -Jdk "D:\Java\jdk-21" -Clients "D:\MC\clients"
+Set-Location $root
+```
 
 ## Run the tests
 
-Start from the repository root after a full build. The scripts change the current directory internally, so the commands use absolute script paths. The test output stays in `check` and `build`.
+Use a fresh checkout or clean build directory. These tests write generated files into `check` and `build`. If you change a JAR, move the previous test output aside before rerunning. The exporter protects existing files with different contents.
 
 ```powershell
 $root = (Get-Location).Path
@@ -50,27 +53,28 @@ $ffmpeg = (Get-Command ffmpeg.exe).Source
 Set-Location $root
 ```
 
-For custom paths, pass `-Jdk $jdk` to `test.ps1` and `-Jdk $jdk -Prism $prism -Client $client` to `fabric.ps1`. The Fabric check expects the 0.19.3 metadata and libraries cached by Prism Launcher.
-
 | Script | Checks |
 | --- | --- |
-| `test.ps1` | Generates media samples, renders WPF previews, checks export selection, project round trips, cancellation, frame mapping and all 34 layouts. |
-| `exe.ps1` | Exercises controls in the compiled EXE, including image, GIF and movie import, clip selection past 12 seconds and independent per-screen settings. |
-| `fabric.ps1` | Loads the mixin in a separate test folder and checks resource selection, chest slices, the preserved crafting region and pack priority. |
+| `test.ps1` | Renders WPF previews, generates sample media and packs, checks project migration, per-layout settings, cancellation and frame mapping, and compares each embedded JAR with the standalone build. |
+| `exe.ps1` | Exercises controls in the compiled EXE, including all ten game versions, the Crafter restriction, switching back to a draft, importing media and trimming a movie past the first 12 seconds. |
+| `fabric.ps1` | Loads each mixin in Fabric with its matching client and asks Minecraft to parse the exported ZIPs. Checks enabled layouts, chest slices, the original crafting area and still images. Also checks pack priority on 1.21.10. |
 
-The tests do not join a server or render a live world. For a manual smoke test, install the JAR and `check\Custom-GUI-Chest-27.zip` in a test instance. Open a single chest, double chest, crafting table and player inventory. Only the 9 × 3 layout should animate. Repeat with an inventory export using **Keep original** to check the original 2 × 2 area.
+For a single integration test, pass `-Game 1.21.4` to `fabric.ps1`. The script accepts the same `-Jdk`, `-Prism` and `-Clients` options as the build. Use `-Java17` with the path to a Java 17 runtime to run the two oldest targets on that runtime. When supplying a standalone client cache for testing, place the original `client.jar` and a UTF-8 `classpath.txt` alongside each `client-intermediary.jar`. List the full paths of the matching Fabric Loader, intermediary mappings and game dependencies, one JAR per line. Without that file the script uses Prism metadata.
+
+These checks do not render a live world. For a manual test, install the matching JAR and `check\targets\<version>\only-27.zip` in a test instance. Open a single chest, double chest, crafting table and player inventory. Only the 9 × 3 layout should animate. Repeat with `keep.zip` to check the original 2 × 2 area.
 
 ## Source map
 
 | Path | Responsibility |
 | --- | --- |
-| `src/Studio.xaml`, `src/Studio.cs`, `src/Workspace.cs` | WPF editor, layout selection and independent drafts |
+| `src/Studio.xaml`, `src/Studio.cs`, `src/Workspace.cs` | WPF editor, version picker, layout selection and independent drafts |
+| `src/versions.txt`, `src/GameTarget.cs`, `src/Targets.ps1` | Game ID, pack format, Java runtime, renderer and optional shared texture sheets |
 | `src/Media.cs`, `src/Video.cs`, `src/Trim.cs` | Image and video decoding, seeking and trimming |
 | `src/Engine.cs`, `src/GuiLayout.cs`, `src/gui.txt` | Preview drawing, slot geometry, dimensions and frame budgets |
 | `src/Pack.cs`, `src/Project.cs` | ZIP export, mod extraction and local project serialization |
-| `src/mod` | Client-side Fabric mod and mixin |
-| `src/tests` | C# and Java checks and their PowerShell runners |
+| `src/mod` | Client playback, three renderer adapters and metadata templates |
+| `src/tests` | Editor and client tests with PowerShell runners |
 
-The shared `gui.txt` table contains the layout ID, display name, group, texture path, visible dimensions and optional texture dimensions and UV offsets. IDs, the `kadr` resource namespace and the `kadr_inventory` mod ID are kept stable to support old packs. When changing a layout, check its actual draw call and slot positions for the target game version, then update the editor, client and tests together.
+The shared layout table contains the ID, display name, group, texture path, visible dimensions and optional texture dimensions and UV offsets. The 1.20.1 build excludes the Crafter and maps trading to `villager2.png`. Layouts that share their sheet with game sprites use the client mod to preserve those sprites. Resource namespace `kadr` and mod ID `kadr_inventory` remain stable for existing packs.
 
-Do not commit build folders, remapped game files, local projects or third-party media. Publish only editor binaries built from the tagged source and example material you have the right to distribute.
+Keep remapped game files, local projects and third-party media out of commits and releases.
