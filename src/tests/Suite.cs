@@ -82,8 +82,15 @@ class Suite {
         craft.Media=Path.GetFullPath("proba.png");
         Get("chest_6").Enabled=true;Get("chest_6").Options.Still=true;
         Get("chest_6").Position=600;
-        Project.Write("saved.kadr",pages,1);
-        var loaded=Project.Read("saved.kadr",out int number);
+        Project.Write("saved.kadr",pages,1,GameTarget.Find("1.21.4"));
+        var loaded=Project.Read("saved.kadr",out int number,out var game);
+        Check(game.Game=="1.21.4","project version");
+        var xml=File.ReadAllText("saved.kadr");
+        File.WriteAllText("prior.kadr",xml.Replace("format=\"13\"","format=\"12\"").Replace(" game=\"1.21.4\"",""));
+        Project.Read("prior.kadr",out _,out var previousTarget);
+        Check(previousTarget==GameTarget.Default,"1.2 project migration");
+        File.WriteAllText("unknown.kadr",xml.Replace("game=\"1.21.4\"","game=\"unknown\""));
+        try{Project.Read("unknown.kadr",out _,out _);throw new Exception("unknown game accepted");}catch(InvalidDataException){}
         Check(number==1 && loaded[1].Options.Start==200 && loaded[1].Options.Speed==.75 && !loaded[1].Options.TitleBg && loaded[1].Options.Zoom==1.6 &&
               loaded[3].Options.Scale==4 && loaded[3].Media==craft.Media && loaded.Count(x=>x.Enabled)==3,"project settings");
         pages=loaded;
@@ -122,6 +129,41 @@ class Suite {
         chest.Options=new Settings{Gui=chest.Layout,Scale=2,Fps=15,Shade=48};
         Build("Custom-GUI-Chest-27");
         Console.WriteLine("OK 34 GUI / project round trip / mixed settings / disabled controls / preserved 2x2 / only chest 9x3");
+    }
+    static void CheckTargets(){
+        Check(GameTarget.All.Length==10 && GameTarget.All.Select(t=>t.Game).Distinct().Count()==10,"game versions");
+        foreach(var game in GameTarget.All){
+            var dir=Directory.CreateDirectory("targets/"+game.Game).FullName;
+            var pages=GuiLayout.All.Select(x=>new GuiPage(x){Enabled=game.Supports(x),Media=Path.GetFullPath("proba.gif"),
+                Options=new Settings{Gui=x,Scale=1,Start=100,End=300,Fps=10}}).ToArray();
+            string Write(string name)=>Pack.ExportMany(Path.Combine(dir,name+".zip"),pages,n=>{},CancellationToken.None,game);
+            string mod=Write("every");
+            Check(Path.GetFileName(mod)==game.ModName && File.ReadAllBytes(mod).SequenceEqual(File.ReadAllBytes("../build/"+game.ModName)),"embedded mod "+game);
+            using(var z=ZipFile.OpenRead(mod))
+            using(var meta=new StreamReader(z.GetEntry("fabric.mod.json").Open())){
+                Check(meta.ReadToEnd().Contains("\"minecraft\": \""+game.Game+"\""),"wrong mod metadata");
+            }
+            using(var z=ZipFile.OpenRead(Path.Combine(dir,"every.zip"))){
+                using(var data=new StreamReader(z.GetEntry("pack.mcmeta").Open())){
+                    var meta=data.ReadToEnd();
+                    Check(meta.Contains(game.Game) && meta.Contains(game.Format.ToString()),"pack format");
+                }
+                Check(z.Entries.Count(e=>e.FullName.EndsWith(".bin"))==pages.Count(p=>p.Enabled),"layout count");
+                if(game.Game=="1.20.1"){
+                    Check(!z.Entries.Any(e=>e.FullName.Contains("crafter")||e.FullName.EndsWith("/furnace.png")||e.FullName.EndsWith("/inventory.png")),"preserve secondary sprites");
+                    pages.Single(p=>p.Layout.Id=="crafter").Enabled=true;
+                    try{Write("bad");throw new Exception("crafter accepted");}catch(InvalidDataException){}
+                }
+            }
+            foreach(var p in pages)p.Enabled=p.Layout.Id=="chest_3";
+            Check(Write("only-27")==mod,"single chest");
+            foreach(var p in pages)p.Enabled=p.Layout.Id=="inventory";
+            pages[0].Options.KeepCraft=true;
+            Check(Write("keep")==mod,"inventory keep");
+            pages[0].Options.KeepCraft=false;pages[0].Options.Still=true;
+            Check((Write("still")!=null)==(game.Game=="1.20.1"),"still mod requirement");
+            Console.WriteLine("OK "+game+" format "+game.Format+", mod, all layouts, single chest, keep original, still");
+        }
     }
     [STAThread] static int Main() {
         try {
@@ -181,6 +223,7 @@ class Suite {
             Press((Button)group.Children[0]);
             main.Width=940;main.Height=660;Capture("small",main);main.Close();
             CheckWindows();
+            CheckTargets();
             using(var src=new Bitmap(150,90)) {
                 src.SetResolution(300,300);
                 src.SetPixel(149,89,System.Drawing.Color.Magenta);

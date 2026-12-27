@@ -1,49 +1,66 @@
 param(
   [string]$Prism="$env:APPDATA\PrismLauncher",
   [string]$Jdk="",
-  [string]$Client=""
+  [string]$Java17="",
+  [string]$Clients="",
+  [string]$Game=""
 )
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot\..\Targets.ps1"
 if(!$Jdk){$Jdk=Get-ChildItem 'C:\Program Files\Java' -Directory -Filter 'jdk-21*' | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName}
-if(!$Client){
-    $Client = Get-ChildItem "$Prism\instances\*\minecraft\.fabric\remappedJars\minecraft-1.21.10-*\client-intermediary.jar" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-}
+if($Clients){$Clients=(Resolve-Path -LiteralPath $Clients).Path}
+if($Game -and $Game -notin $Targets.Game){throw "Unsupported Minecraft version: $Game"}
 $lib=Join-Path $Prism "libraries"
-$regular="$lib\com\mojang\minecraft\1.21.10\minecraft-1.21.10-client.jar"
 $root=[IO.Path]::GetFullPath("$PSScriptRoot\..\..\check")
-$test="$root\loader-check"
-$cache="$test\.fabric\remappedJars\minecraft-1.21.10-0.19.3"
-New-Item -ItemType Directory -Force $cache | Out-Null
-Copy-Item -LiteralPath $Client -Destination "$cache\client-intermediary.jar" -Force
-$jar="$root\Custom-GUI-Creator-1.2.0-Fabric-1.21.10.jar"
-New-Item -ItemType Directory -Force "$test\mods" | Out-Null
-Copy-Item -LiteralPath $jar -Destination "$test\mods" -Force
-$cp=@($test)
-foreach($descriptor in @('net.fabricmc.fabric-loader\0.19.3','net.fabricmc.intermediary\1.21.10','net.minecraft\1.21.10','org.lwjgl3\3.3.3')){
-    $meta=Get-Content -LiteralPath "$Prism\meta\$descriptor.json" -Raw |ConvertFrom-Json
-    foreach($item in $meta.libraries) {
-        $parts=$item.name.Split(':')
-        if($item.name -match 'natives-(linux|macos|windows-(x86|arm64))|:linux-|^ca.weblite:|^org.ow2.asm:asm:9.6$'){continue}
-        $group=$parts[0].Replace('.','\')
-        $art=$parts[1];$ver=$parts[2]
-        $path="$lib\$group\$art\$ver\$art-$ver.jar"
-        if(Test-Path -LiteralPath $path){$cp+=$path}
-    }
-}
-Set-Location $test
-$prod=($cp+@($regular))-join ';'
-$direct=($cp+@($Client,$jar))-join ';'
-$lines=@('-XX:ActiveProcessorCount=2','-Xmx512m','-Djava.awt.headless=true','-Dfabric.log.disableAnsi=true','-cp')
-function Write-KadrArgs([string]$name,[string]$path){
+$lines=@('-XX:ActiveProcessorCount=2','-Xmx768m','-Djava.awt.headless=true','-Dfabric.log.disableAnsi=true','-cp')
+function Write-CreatorArgs([string]$name,[string]$path){
     $argsText=$lines+@('"'+$path.Replace('\','/')+'"')
     [IO.File]::WriteAllLines("$test\$name.args",[string[]]$argsText)
 }
-Write-KadrArgs 'prod' $prod
-Write-KadrArgs 'direct' $direct
-& "$Jdk\bin\javac.exe" -J-XX:ActiveProcessorCount=2 -proc:none --release 21 -encoding UTF-8 -classpath $direct -d . "$PSScriptRoot\KnotTest.java" "$PSScriptRoot\ResourceTest.java"
-if ($LASTEXITCODE){throw 'Failed to compile probes'}
-& "$Jdk\bin\java.exe" '@prod.args' KnotTest
-$knotExit=$LASTEXITCODE
-Set-Location $root
-& "$Jdk\bin\java.exe" "@$test\direct.args" ResourceTest
-if ($knotExit -or $LASTEXITCODE){throw 'Fabric integration test failed'}
+foreach($target in $Targets){
+    $version=$target.Game
+    if($Game -and $Game -ne $version){continue}
+    $Client=Find-CreatorClient $version $Prism $Clients
+    $regular="$lib\com\mojang\minecraft\$version\minecraft-$version-client.jar"
+    $test="$root\fabric\$version"
+    $cache="$test\.fabric\remappedJars\minecraft-$version-0.19.3"
+    New-Item -ItemType Directory -Force $cache | Out-Null
+    Copy-Item -LiteralPath $Client -Destination "$cache\client-intermediary.jar" -Force
+    $jar="$root\targets\$version\$($target.File)"
+    New-Item -ItemType Directory -Force "$test\mods" | Out-Null
+    Copy-Item -LiteralPath $jar -Destination "$test\mods" -Force
+    $cp=@($test)
+    if($Clients -and (Test-Path -LiteralPath "$Clients\$version\classpath.txt")){
+        $cp+=Get-Content -LiteralPath "$Clients\$version\classpath.txt" -Encoding UTF8
+        $regular="$Clients\$version\client.jar"
+    }else{
+        $mc=Get-Content -LiteralPath "$Prism\meta\net.minecraft\$version.json" -Raw | ConvertFrom-Json
+        $lwjgl=($mc.requires | Where-Object uid -eq 'org.lwjgl3').suggests
+        if(!$lwjgl){$lwjgl='3.3.3'}
+        foreach($descriptor in @('net.fabricmc.fabric-loader\0.19.3',"net.fabricmc.intermediary\$version","net.minecraft\$version","org.lwjgl3\$lwjgl")){
+            $meta=Get-Content -LiteralPath "$Prism\meta\$descriptor.json" -Raw |ConvertFrom-Json
+            foreach($item in $meta.libraries) {
+                if($item.name -match 'natives-|:linux-|^ca.weblite:|^org.ow2.asm:asm:9.6$'){continue}
+                $parts=$item.name.Split(':')
+                $group=$parts[0].Replace('.','\')
+                $art=$parts[1];$ver=$parts[2]
+                $path="$lib\$group\$art\$ver\$art-$ver.jar"
+                if(Test-Path -LiteralPath $path){$cp+=$path}
+            }
+        }
+    }
+    $prod=($cp+@($regular))-join ';'
+    $direct=($cp+@($Client,$jar))-join ';'
+    Write-CreatorArgs 'prod' $prod
+    Write-CreatorArgs 'direct' $direct
+    $probe=switch($version){'1.20.1'{'Pack1201'} '1.20.4'{'Pack1204'} default{'PackModern'}}
+    $runtime=if($target.Java -eq '17' -and $Java17){"$Java17\bin\java.exe"}else{"$Jdk\bin\java.exe"}
+    Set-Location $test
+    & "$Jdk\bin\javac.exe" -J-XX:ActiveProcessorCount=2 -proc:none --release $target.Java -encoding UTF-8 -classpath $direct -d . "$PSScriptRoot\KnotTest.java" "$PSScriptRoot\ResourceTest.java" "$PSScriptRoot\$probe.java"
+    if ($LASTEXITCODE){throw "Failed to compile probes for $version"}
+    & $runtime '@prod.args' KnotTest $version
+    if($LASTEXITCODE){throw "Fabric mixin test failed for $version"}
+    Set-Location $root
+    & $runtime "@$test\direct.args" ResourceTest $version
+    if($LASTEXITCODE){throw "Resource test failed for $version"}
+}

@@ -92,6 +92,22 @@ class ExeSmoke {
                 }
                 async Task Choose(int i){Click((Button)rows[i].Children[1]);await WaitIdle();}
                 var selected=(CheckBox)rows[1].Children[0];
+                var game=control<ComboBox>("Game");
+                Require(game.Items.Count==10 && game.Text=="Java 1.21.10","default version and versions");
+                var crafter=(CheckBox)rows[13].Children[0];
+                crafter.IsChecked=true;Click(crafter);await WaitIdle();
+                control<Slider>("Zoom").Value=157;
+                game.SelectedIndex=9;
+                Require(!crafter.IsEnabled && !control<Button>("Export").IsEnabled && control<TextBlock>("GuiCount").Text=="0 / 33","legacy excludes crafter");
+                game.SelectedIndex=0;
+                Require(crafter.IsChecked==true && control<Button>("Export").IsEnabled && control<Slider>("Zoom").Value==157,"restore unavailable layout");
+                Click(control<Button>("GuiNone"));
+                foreach(var choice in game.Items){
+                    game.SelectedItem=choice;
+                    Require(control<TextBlock>("GuiCount").Text=="0 / "+(game.Text=="Java 1.20.1"?"33":"34"),"version layout count");
+                }
+                game.SelectedIndex=1;
+                Console.WriteLine("OK EXE ten versions, unavailable layout, restored draft");
                 selected.IsChecked=true;Click(selected);await WaitIdle();
                 Require(control<TextBlock>("GuiCount").Text=="1 / 34" && control<TextBlock>("GuiTitle").Text.Contains("27"),"check only 27");
                 Require(control<DockPanel>("InventoryTools").Visibility==Visibility.Collapsed,"inventory-specific options");
@@ -119,7 +135,7 @@ class ExeSmoke {
                 Require(!control<Button>("Export").IsEnabled,"empty disabled export");
                 if(File.Exists("saved.kadr")){
                     await (Task)studio.GetMethod("OpenProject",Methods).Invoke(instance,new object[]{Path.GetFullPath("saved.kadr")});
-                    Require(control<TextBlock>("GuiCount").Text=="3 / 34" && control<Slider>("Zoom").Value==160,"project loaded");
+                    Require(game.Text=="Java 1.21.4" && control<TextBlock>("GuiCount").Text=="3 / 34" && control<Slider>("Zoom").Value==160,"project loaded");
                 }
                 Console.WriteLine("OK EXE per-GUI settings, video, GIF, photo, disabled draft, filter, restored project");
                 win.Close(); app.Shutdown(0);

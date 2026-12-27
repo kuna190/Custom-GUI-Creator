@@ -6,12 +6,9 @@ import java.lang.reflect.*;
 
 public class ResourceTest {
     static final class_3264 ASSETS = Arrays.stream(class_3264.values()).filter(x->x.method_14413().equals("assets")).findFirst().orElseThrow();
-    static final class_2960 INVENTORY = class_2960.method_60655("minecraft","textures/gui/container/inventory.png");
+    static final class_2960 INVENTORY = class_2960.method_43902("minecraft","textures/gui/container/inventory.png");
     static class_3262 load(String filename) {
-        var info = new class_9224(filename,class_2561.method_43470(filename),class_5352.field_25347,Optional.empty());
-        var factory = new class_3258.class_8615(Path.of(filename));
-        var settings = new class_9225(false,class_3288.class_3289.values()[0],false);
-        var profile = class_3288.method_45275(info,factory,ASSETS,settings);
+        var profile=PackLoader.open(filename,ASSETS);
         if(profile==null || !profile.method_14460().method_14437()) throw new AssertionError("Incompatible resource pack: "+filename);
         return profile.method_14458();
     }
@@ -27,7 +24,7 @@ public class ResourceTest {
     }
     static void checkWindows(String mode,String... files) throws Exception {
         try(var resources = new class_6861(ASSETS,Arrays.stream(files).map(ResourceTest::load).toList())){
-            var lines=Files.readAllLines(Path.of("../src/gui.txt"));
+            var lines=new BufferedReader(new InputStreamReader(ResourceTest.class.getResourceAsStream("/gui.txt"),java.nio.charset.StandardCharsets.UTF_8)).lines().toList();
             var session=new pl.kadr.Playback.Session();
             int seen=0;
             for(String line:lines) {
@@ -37,13 +34,14 @@ public class ResourceTest {
                 int w=Integer.parseInt(parts[4]),h=Integer.parseInt(parts[5]);
                 int tw=parts.length>6?Integer.parseInt(parts[6]):256,th=parts.length>7?Integer.parseInt(parts[7]):256;
                 int u=parts.length>8?Integer.parseInt(parts[8]):0,v=parts.length>9?Integer.parseInt(parts[9]):0;
-                var id=class_2960.method_60655("minecraft","textures/gui/"+parts[3]+".png");
+                var id=class_2960.method_43902("minecraft","textures/gui/"+parts[3]+".png");
                 boolean chest=key.startsWith("chest_");
                 boolean expected=switch(mode) {
                     case "every" -> true;
                     case "only" -> key.equals("chest_3");
                     case "multi" -> key.equals("chest_3") || key.equals("chest_6");
                     case "keep" -> key.equals("inventory");
+                    case "legacyStill" -> key.equals("inventory");
                     default -> false;
                 };
                 var tile=session.select(resources,id,33,49,u,v,w,chest?h-96:h,tw,th);
@@ -67,6 +65,12 @@ public class ResourceTest {
     public static void main(String[] args) throws Exception {
         class_155.method_36208();
         class_2966.method_12851();
+        String game=args[0],root="targets/"+game+"/";
+        checkWindows("only",root+"only-27.zip");
+        checkWindows("every",root+"every.zip");
+        checkWindows("keep",root+"keep.zip");
+        checkWindows(game.equals("1.20.1")?"legacyStill":"none",root+"still.zip");
+        if(!game.equals("1.21.10"))return;
         validate(false,"foto.zip");validate(true,"gif.zip");validate(true,"film.zip");validate(true,"Custom-GUI-Night.zip");
         validate(false,"gif.zip","foto.zip");validate(true,"foto.zip","film.zip");
         checkWindows("only","only-27.zip");
