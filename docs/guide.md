@@ -31,41 +31,41 @@ The Windows EXE is an editing tool. Keep it outside the game folders. The **Sour
 
 All 34 layouts begin unchecked. The editor displays a draft for the current layout, including an animated example if you have not selected a file.
 
-| Polish control | Action |
+| Editor control | Action |
 | --- | --- |
-| **Lista GUI** | Open the layout list in a narrow window. |
-| **Szukaj GUI…** | Search names, groups or internal IDs such as `chest_3` and `crafting_table`. |
-| **Dodaj do ZIP** / **W paczce ZIP** | Include or exclude the current layout. The checkbox beside its name does the same thing. |
-| **Tylko zaznaczone** | Show only the layouts included in the export. |
-| **Odznacz wszystkie** | Clear the selection while retaining each draft. |
-| **Dodaj plik** | Choose a local image, GIF or video. You can also drag a file into the editor. |
-| **Resetuj** | Reset editing controls on the current layout. Other layouts keep their settings. |
-| **Eksportuj ZIP** | Save one pack containing the checked layouts. |
+| **Layouts** | Open the layout list in a narrow window. |
+| **Search layouts…** | Search names, groups or internal IDs such as `chest_3` and `crafting_table`. |
+| **Add to ZIP** / **In ZIP** | Include or exclude the current layout. The checkbox beside its name does the same thing. |
+| **Selected only** | Show only the layouts included in the export. |
+| **Uncheck all** | Clear the selection while retaining each draft. |
+| **Add media** | Choose a local image, GIF or video. You can also drag a file into the editor. |
+| **Reset** | Reset editing controls on the current layout. Other layouts keep their settings. |
+| **Export ZIP** | Save one pack containing the checked layouts. |
 
-**Example with three screens.** Check **Skrzynia · 27 pól** and load a GIF. Check **Piec** and load a JPG. Click **Stół do craftingu** to preview it and leave its checkbox empty. The counter should read **2 / 34**. Switch between the chest and furnace to check their independent settings, then export. Crafting remains controlled by the game and your other packs.
+**Example with three screens.** Check **Chest · 27 slots** and load a GIF. Check **Furnace** and load a JPG. Click **Crafting table** to preview it and leave its checkbox empty. The counter should read **2 / 34**. Switch between the chest and furnace to check their independent settings, then export. Crafting remains controlled by the game and your other packs.
 
 ### Keep crafting unchanged
 
 There are three independent controls.
 
-- **Stół do craftingu** is the 3 × 3 workstation. Leave it unchecked to preserve it.
-- **Ekwipunek → Pole 2×2 → Bez zmian** keeps the in-game 2 × 2 area from the underlying pack while changing the rest of the player inventory. The grey rectangle in the editor is an approximation. Select **Zwykłe** to use the editor’s slots instead.
-- **Księga receptur** is the recipe book. It has a separate checkbox.
+- **Crafting table** is the 3 × 3 workstation. Leave it unchecked to preserve it.
+- **Inventory → 2 × 2 grid → Keep original** keeps the in-game 2 × 2 area from the underlying pack while changing the rest of the player inventory. The grey rectangle in the editor is an approximation. Select **Custom** to use the editor’s slots instead.
+- **Recipe book** controls the background behind the list of recipes. Leave it unchecked to preserve the original panel.
 
 ## 4. Crop and style the background
 
 | Control | Effect |
 | --- | --- |
-| **Wypełnij** | Fill the screen while keeping the aspect ratio. Excess edges are cropped. |
-| **Dopasuj** | Fit the whole image. Empty margins can appear. |
-| **Rozciągnij** | Stretch to the exact layout dimensions. |
-| **Rozmiar** | Zoom from 20% to 400%. The mouse wheel also adjusts zoom. |
-| **Wyśrodkuj** | Center the image. You can drag the preview to reposition it or double-click to center it. |
-| **Ostre piksele** | Use nearest-neighbor scaling for pixel art. |
-| **Sloty** and **Krycie slotów** | Choose an outline color and adjust slot shading. |
-| **Przyciemnienie tła** | Darken the image without changing the original file. |
-| **Jasne tło napisów** | Toggle the pale strips under labels on layouts that have them. |
-| **Postać** | Toggle the player silhouette in the editor preview. The game draws the actual player. |
+| **Fill** | Fill the screen while keeping the aspect ratio. Excess edges are cropped. |
+| **Fit** | Fit the whole image. Empty margins can appear. |
+| **Stretch** | Stretch to the exact layout dimensions. |
+| **Zoom** | Zoom from 20% to 400%. The mouse wheel also adjusts zoom. |
+| **Center** | Center the image. You can drag the preview to reposition it or double-click to center it. |
+| **Sharp pixels** | Use nearest-neighbor scaling for pixel art. |
+| **Slots** and **Slot opacity** | Choose an outline color and adjust slot shading. |
+| **Darken background** | Darken the image without changing the original file. |
+| **Light label backgrounds** | Toggle the pale strips under labels on layouts that have them. |
+| **Player** | Toggle the player silhouette in the editor preview. The game draws the actual player. |
 
 Text, items, progress indicators and buttons come from Minecraft. The preview approximates their positions. Check label contrast in your game language, especially after hiding the label strips.
 
@@ -73,11 +73,11 @@ Text, items, progress indicators and buttons come from Minecraft. The preview ap
 
 PNG, JPG, animated GIF and MP4 with H.264 are good starting points. Support for MOV, M4V, AVI, MKV, WMV and WebM depends on installed Windows codecs. The pack contains no audio.
 
-1. Click **Przytnij** or press **Ctrl+T**. The purple slider covers the full file, including material beyond the first twelve seconds.
-2. Scrub to the desired start and click **Tu początek**. Move to the end and click **Tu koniec**. Alternatively drag the green handles or the middle of the selected range. Numeric fields accept seconds with either a comma or a decimal point.
-3. Select up to **12 seconds of source footage**. For example, enter `15` and `21.5` for a 6.5-second section. Use **Zastosuj wycinek** to apply it or **Anuluj** to cancel. The original file stays unchanged.
-4. Adjust **Prędkość** from 0.25× to 4×. Six seconds at 2× gives a three-second loop. Six seconds at 0.5× gives a twelve-second loop.
-5. To make a still image, scrub the playback bar to a frame and check **Jedna klatka**.
+1. Click **Trim** or press **Ctrl+T**. The purple slider covers the full file, including material beyond the first twelve seconds.
+2. Scrub to the desired start and click **Set start**. Move to the end and click **Set end**. Alternatively drag the green handles or the middle of the selected range. Numeric fields accept seconds with either a comma or a decimal point.
+3. Select up to **12 seconds of source footage**. For example, enter `15` and `21.5` for a 6.5-second section. Click **Apply trim** to preview the new loop or **Cancel** to keep the previous selection. The original file stays unchanged.
+4. Adjust **Speed** from 0.25× to 4×. Six seconds at 2× gives a three-second loop. Six seconds at 0.5× gives a twelve-second loop.
+5. To make a still image, scrub the playback bar to a frame and check **Single frame**.
 
 ![Trim panel with a purple playhead and a green selection between the two markers](trim.png)
 
@@ -85,7 +85,7 @@ Start with **2×** quality and **15 FPS**. The editor offers 1× to 4× resoluti
 
 ## 6. Save and reopen a project
 
-Use **Zapisz projekt** to save a `.kadr` file. Use **Otwórz projekt** to return to it. In a narrow window the labels may shorten to **Zapisz** and **Otwórz**.
+Use **Save project** to save a `.kadr` file. Use **Open project** to return to it. In a narrow window the labels may shorten to **Save** and **Open**.
 
 The project records paths, selections, playback positions and settings for both checked and unchecked layouts. Keep the original media at those paths. If you move a file, restore it before opening the corresponding screen. For sharing, send the exported ZIP and the appropriate mod link. Project files contain local paths and do not bundle the source media.
 
@@ -122,7 +122,7 @@ Screens using the same Minecraft layout share its background. This includes barr
 | --- | --- |
 | Export button is disabled | Check at least one layout. Selecting a name only opens its editor. |
 | ZIP is missing from Minecraft | Check the instance’s `resourcepacks` folder. Open the ZIP and look for `pack.mcmeta` at its root. |
-| A chest is unchanged or animation is frozen | Check the exact game version, Fabric profile, single mod JAR and pack order. Verify **Jedna klatka** is off and the selected chest size matches. |
+| A chest is unchanged or animation is frozen | Check the exact game version, Fabric profile, single mod JAR and pack order. Verify **Single frame** is off and the selected chest size matches. |
 | An unchecked screen still has an old background | Disable earlier packs. Unchecked layouts are omitted from the new ZIP, so lower packs can still supply them. |
 | Duplicate mod ID `kadr_inventory` | Remove the older JAR from the instance and relaunch with a single copy. |
 | The editor reports a different mod in the export directory | Export into a new empty folder. The editor protects an existing JAR with different contents. |

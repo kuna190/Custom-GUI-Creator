@@ -58,7 +58,7 @@ For custom paths, pass `-Jdk $jdk` to `test.ps1` and `-Jdk $jdk -Prism $prism -C
 | `exe.ps1` | Exercises controls in the compiled EXE, including image, GIF and movie import, clip selection past 12 seconds and independent per-screen settings. |
 | `fabric.ps1` | Loads the mixin in a separate test folder and checks resource selection, chest slices, the preserved crafting region and pack priority. |
 
-The tests do not join a server or render a live world. For a manual smoke test, install the JAR and `check\Custom-GUI-Chest-27.zip` in a test instance. Open a single chest, double chest, crafting table and player inventory. Only the 9 × 3 layout should animate. Repeat with an inventory export using **Bez zmian** to check the original 2 × 2 area.
+The tests do not join a server or render a live world. For a manual smoke test, install the JAR and `check\Custom-GUI-Chest-27.zip` in a test instance. Open a single chest, double chest, crafting table and player inventory. Only the 9 × 3 layout should animate. Repeat with an inventory export using **Keep original** to check the original 2 × 2 area.
 
 ## Source map
 
