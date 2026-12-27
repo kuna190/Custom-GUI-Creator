@@ -51,13 +51,13 @@ namespace Kadr {
             Window.Height=Math.Min(Window.Height,SystemParameters.WorkArea.Height-20);
             Get<Image>("Mark").Source=Window.Icon;
             view=Get<Image>("CanvasImage");
-            AddGroup("CraftGroup",new[]{"Zwykłe","Bez zmian"},i=>settings.KeepCraft=i==1);
+            AddGroup("CraftGroup",new[]{"Custom","Keep original"},i=>settings.KeepCraft=i==1);
             SetupTrim();
-            AddGroup("FitGroup",new[]{"Wypełnij","Dopasuj","Rozciągnij"},i=>{settings.Mode=i;settings.X=settings.Y=0;});
+            AddGroup("FitGroup",new[]{"Fill","Fit","Stretch"},i=>{settings.Mode=i;settings.X=settings.Y=0;});
             AddGroup("FpsGroup",Array.ConvertAll(rates,v=>v.ToString()),i=>settings.Fps=rates[i]);
             AddGroup("ScaleGroup",new[]{"1×","2×","3×","4×"},i=>settings.Scale=i+1);
             var sw=Get<StackPanel>("Swatches");
-            var tips=new[]{"Fiolet","Mięta","Biel","Róż","Złoto"};
+            var tips=new[]{"Violet","Mint","White","Pink","Gold"};
             for(int i=0;i<5;i++){
                 var c=Render.Accent(i);
                 var b=new Button{Width=25,Height=25,Margin=new Thickness(5,0,0,0),Padding=new Thickness(0),ToolTip=tips[i],BorderThickness=new Thickness(2),Background=new SolidColorBrush(Color.FromRgb(c.R,c.G,c.B)),Foreground=Brush("#19182B")};
@@ -182,7 +182,7 @@ namespace Kadr {
             Get<DockPanel>("InventoryTools").Visibility=activeGui==0?Visibility.Visible:Visibility.Collapsed;
             Select("CraftGroup",settings.KeepCraft?1:0);
             var hint=Text("Gesture");
-            hint.Text=settings.KeepCraft?"Oryginalne pole 2 × 2 w grze wymaga moda.":Active.Layout.Hint;
+            hint.Text=settings.KeepCraft?"The original 2 × 2 crafting area requires the client mod.":Active.Layout.Hint;
             hint.ToolTip=hint.Text;
             settings.TitleBg=Check("TitleBg").IsChecked==true;
             Check("TitleBg").Visibility=(activeGui==0?!settings.KeepCraft:settings.Gui.Labels.Count>0)?Visibility.Visible:Visibility.Collapsed;
@@ -199,16 +199,16 @@ namespace Kadr {
             Text("Dims").Text=(settings.Scale*settings.Gui.Width)+" × "+(settings.Scale*settings.Gui.Height)+" px";
             view.Width=settings.Gui.Width*3;view.Height=settings.Gui.Height*3;
             Text("FileName").Text=clip.Name;
-            Text("FileName").ToolTip=clip.IsDemo?"Wbudowany przykład":clip.File;
-            Text("FileInfo").Text=clip.IsDemo?"Przykład   •   Przeciągnij tu GIF, MP4 lub zdjęcie":Path.GetExtension(clip.File).TrimStart('.').ToUpperInvariant()+"   •   "+clip.Width+" × "+clip.Height+(clip.Motion?"   •   "+Time(clip.Total):"");
+            Text("FileName").ToolTip=clip.IsDemo?"Built-in example":clip.File;
+            Text("FileInfo").Text=clip.IsDemo?"Example   •   Drop a GIF, video or image here":Path.GetExtension(clip.File).TrimStart('.').ToUpperInvariant()+"   •   "+clip.Width+" × "+clip.Height+(clip.Motion?"   •   "+Time(clip.Total):"");
             bool active=clip.Motion && !settings.Still;
             Check("Still").IsEnabled=clip.Motion;
             Get<StackPanel>("MotionTools").IsEnabled=active;
             Get<StackPanel>("MotionTools").Opacity=active?1:.46;
             Get<Grid>("TrimBar").Visibility=clip.Motion || clip.Total>clip.Length || clip.Offset>0 ? Visibility.Visible : Visibility.Collapsed;
             Btn("Cut").Visibility=Get<Grid>("TrimBar").Visibility;
-            Text("TrimHint").Text=clip.Motion||clip.Total>clip.Length||clip.Offset>0?"Początek i koniec w sekundach  •  do 12 s":"Zdjęcie działa bez dodatkowego moda.";
-            Text("Summary").Text=active ? plan.Count+" kl.   •   "+plan.ActualFps.ToString("0.#")+" FPS   •   ok. "+plan.TextureMb.ToString("0.#")+" MB w grze\n"+(plan.Limited?"Obniżono FPS, aby zmieścić animację w pamięci.":"ZIP + mod Custom GUI Creator 1.2 dla Fabric 1.21.10.") : (settings.Routed?"Statyczne GUI   •   wymaga moda 1.2":"Statyczny ZIP   •   bez moda")+(clip.Motion?"\nWybierz klatkę suwakiem pod podglądem.":"");
+            Text("TrimHint").Text=clip.Motion||clip.Total>clip.Length||clip.Offset>0?"Start and end in seconds   •   Up to 12 s":"Still image";
+            Text("Summary").Text=active ? plan.Count+" frames   •   "+plan.ActualFps.ToString("0.#")+" FPS   •   ~"+plan.TextureMb.ToString("0.#")+" MB in game\n"+(plan.Limited?"FPS reduced to fit the texture memory limit.":"ZIP + client mod for Fabric 1.21.10") : (settings.Routed?"Still image   •   Requires the client mod":"Static ZIP   •   No mod required")+(clip.Motion?"\nUse the slider to pick a frame.":"");
             Text("Summary").Foreground=Brush(active&&plan.Limited?"#F2C08F":"#B7BBD4");
             Btn("Play").IsEnabled=active;
             syncing=true;
@@ -225,7 +225,7 @@ namespace Kadr {
             int index=plan.FrameAt(position);
             Btn("Play").Content=playing&&clip.Motion?"Ⅱ":"▶";
             syncing=true;Slide("Seek").Value=position;syncing=false;
-            Text("Timer").Text=clip.Motion?(position/1000).ToString("0.00")+" / "+Time(plan.Duration):"Zdjęcie";
+            Text("Timer").Text=clip.Motion?(position/1000).ToString("0.00")+" / "+Time(plan.Duration):"Image";
             if(previous==index && !force) return;
             previous=index;
             int factor=settings.Scale;
@@ -242,7 +242,7 @@ namespace Kadr {
         }
         void OpenFile() {
             if(Busy) return;
-            var d=new OpenFileDialog{Title="Wybierz tło do GUI",CheckFileExists=true,Filter="Obsługiwane pliki|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.mp4;*.m4v;*.wmv;*.avi;*.mkv;*.webm;*.mov|GIF i obrazy|*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff|Filmy|*.mp4;*.m4v;*.avi;*.wmv;*.mkv;*.webm;*.mov"};
+            var d=new OpenFileDialog{Title="Choose a GUI background",CheckFileExists=true,Filter="Supported media|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.mp4;*.m4v;*.wmv;*.avi;*.mkv;*.webm;*.mov|GIFs and images|*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff|Videos|*.mp4;*.m4v;*.avi;*.wmv;*.mkv;*.webm;*.mov"};
             if(d.ShowDialog(Window)==true) Import(d.FileName);
         }
         void Error(string message)=>MessageBox.Show(Window,message,"Custom GUI Creator",MessageBoxButton.OK,MessageBoxImage.Warning);
@@ -261,7 +261,7 @@ namespace Kadr {
                 return !closing;
             } catch(OperationCanceledException) {return false;}
             catch(Exception e) {
-                if(!closing) Error(media?"Nie udało się odczytać tego pliku. Spróbuj GIF, PNG, JPG lub MP4 z H.264.\n\n"+e.GetBaseException().Message:"Nie udało się zapisać plików.\n\n"+e.GetBaseException().Message);
+                if(!closing) Error(media?"Could not read the file. Try a GIF, PNG, JPG or H.264 MP4.\n\n"+e.GetBaseException().Message:"Could not save the files.\n\n"+e.GetBaseException().Message);
                 return false;
             } finally {
                 Get<Border>("Busy").Visibility=Visibility.Collapsed;Get<Grid>("Work").IsEnabled=true;
@@ -273,7 +273,7 @@ namespace Kadr {
             if(Busy || cutting) return;
             if(path.EndsWith(".kadr",StringComparison.OrdinalIgnoreCase)){await OpenProject(path);return;}
             Clip next=null;
-            if(!await Run("Wczytuję materiał…",(progress,token)=>next=Clip.Open(path,0,progress,token),true)) {next?.Dispose();return;}
+            if(!await Run("Loading media…",(progress,token)=>next=Clip.Open(path,0,progress,token),true)) {next?.Dispose();return;}
             clip.Dispose();clip=next;Reset();RefreshList();
         }
         bool Milliseconds(string field,out int ms) {
@@ -285,12 +285,12 @@ namespace Kadr {
             if(Busy) return false;
             if(Get<Grid>("TrimBar").Visibility==Visibility.Collapsed) return true;
             if(!Milliseconds("From",out int start)||!Milliseconds("To",out int end)||end<=start||end>clip.Total||end-start>Clip.Limit) {
-                Error("Podaj początek i koniec w sekundach, od 0 do "+Seconds(clip.Total)+". Fragment może mieć do 12 sekund.");return false;
+                Error("Enter start and end times in seconds between 0 and "+Seconds(clip.Total)+". Select up to 12 seconds.");return false;
             }
             if(start==clip.Offset+settings.Start && end==clip.Offset+settings.End) return true;
             if(start<clip.Offset || end>clip.Offset+clip.Length) {
                 Clip next=null;
-                if(!await Run("Wczytuję fragment…",(progress,token)=>next=Clip.Open(clip.File,start,progress,token),true)) {next?.Dispose();return false;}
+                if(!await Run("Loading clip…",(progress,token)=>next=Clip.Open(clip.File,start,progress,token),true)) {next?.Dispose();return false;}
                 clip.Dispose();clip=next;
             }
             SetRange(start-clip.Offset,Math.Min(end-clip.Offset,clip.Length));return true;
@@ -298,8 +298,8 @@ namespace Kadr {
         void Help(string zip=null,string mod=null) {
             StorePage();var dialog=App.WindowFrom("help.xaml");dialog.Owner=Window;
             if(zip!=null) {
-                ((TextBlock)dialog.FindName("Heading")).Text="Paczka gotowa";
-                ((TextBlock)dialog.FindName("Result")).Text=Path.GetFileName(zip)+"   •   "+(new FileInfo(zip).Length/1048576.0).ToString("0.##")+" MB"+(mod==null?"   •   bez moda":"\nMod Custom GUI Creator 1.2 jest w tym samym folderze.");
+                ((TextBlock)dialog.FindName("Heading")).Text="Your pack is ready";
+                ((TextBlock)dialog.FindName("Result")).Text=Path.GetFileName(zip)+"   •   "+(new FileInfo(zip).Length/1048576.0).ToString("0.##")+" MB"+(mod==null?"   •   No mod required":"\nThe Fabric mod is in the same folder.");
                 ((StackPanel)dialog.FindName("ModHelp")).Visibility=mod==null?Visibility.Collapsed:Visibility.Visible;
                 var show=(Button)dialog.FindName("ShowDir");
                 show.Visibility=Visibility.Visible;
@@ -309,11 +309,11 @@ namespace Kadr {
                 };
             }
             ((Button)dialog.FindName("SaveJar")).Click+=(o,e)=>{
-                var d=new SaveFileDialog{Title="Zapisz mod do folderu mods",Filter="Mod Fabric|*.jar",DefaultExt=".jar",FileName=Pack.ModName,OverwritePrompt=true};
+                var d=new SaveFileDialog{Title="Save the Fabric mod to your mods folder",Filter="Fabric mod|*.jar",DefaultExt=".jar",FileName=Pack.ModName,OverwritePrompt=true};
                 if(d.ShowDialog(dialog)!=true) return;
                 try {
-                    if(!d.FileName.EndsWith(".jar",StringComparison.OrdinalIgnoreCase)) throw new IOException("Zapisz mod jako plik .jar.");
-                    Pack.WriteMod(d.FileName,true); MessageBox.Show(dialog,"Mod zapisany. Uruchom ponownie grę na Fabric 1.21.10.","Custom GUI Creator");
+                    if(!d.FileName.EndsWith(".jar",StringComparison.OrdinalIgnoreCase)) throw new IOException("Save the mod as a .jar file.");
+                    Pack.WriteMod(d.FileName,true); MessageBox.Show(dialog,"Mod saved. Restart Minecraft with Fabric 1.21.10.","Custom GUI Creator");
                 } catch(Exception ex) {MessageBox.Show(dialog,ex.Message,"Custom GUI Creator");}
             };
             bool resume=playing;playing=false;

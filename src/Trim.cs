@@ -22,7 +22,7 @@ namespace Kadr {
         int MinLen=>Math.Min(clip.Total,40);
         static string Stamp(int ms) {
             var t=TimeSpan.FromMilliseconds(Math.Max(0,ms));
-            return ((int)t.TotalMinutes).ToString("00")+":"+t.Seconds.ToString("00")+","+t.Milliseconds.ToString("000");
+            return ((int)t.TotalMinutes).ToString("00")+":"+t.Seconds.ToString("00")+"."+t.Milliseconds.ToString("000");
         }
         void SetupTrim() {
             Btn("Cut").Click+=(o,e)=>BeginCut();
@@ -99,7 +99,7 @@ namespace Kadr {
             ok=ok && b<=clip.Total && b-a>=MinLen && b-a<=Clip.Limit;
             if(ok) {markA=a;markB=b;}
             Btn("CutOK").IsEnabled=ok;
-            Text("CutTip").Text=ok?"Przeciągnij zielone uchwyty lub przesuń cały wycinek.":"Podaj poprawny zakres do 12 s w granicach filmu.";
+            Text("CutTip").Text=ok?"Drag the green handles or move the entire selection.":"Select a valid range of up to 12 seconds.";
             Text("CutTip").Foreground=Brush(ok?"#AEB3CD":"#FFC188");
             return ok;
         }
@@ -154,7 +154,7 @@ namespace Kadr {
             Canvas.SetLeft(Get<Thumb>("CutLeft"),markA*f-13);
             Canvas.SetLeft(Get<Thumb>("CutRight"),markB*f);
             Canvas.SetLeft(Get<Border>("Indicator"),Head*f-1);
-            Text("CutLength").Text="Wycinek  "+Time(markB-markA)+"  /  12 s";
+            Text("CutLength").Text="Clip  "+Time(markB-markA)+"  /  12 s";
         }
         static BitmapSource Pixels(Drawing.Bitmap bmp) {
             var data=bmp.LockBits(new Drawing.Rectangle(0,0,bmp.Width,bmp.Height),Imaging.ImageLockMode.ReadOnly,Imaging.PixelFormat.Format32bppPArgb);
@@ -181,7 +181,7 @@ namespace Kadr {
             }
             string path=clip.File;
             var current=frameJob=new CancellationTokenSource();var token=current.Token;
-            Text("FrameMessage").Text="Wczytuję klatkę…"; status.Visibility=Visibility.Visible;
+            Text("FrameMessage").Text="Loading frame…"; status.Visibility=Visibility.Visible;
             try {
                 await Task.Delay(95,token);
                 await decoder.WaitAsync(token);
@@ -198,7 +198,7 @@ namespace Kadr {
             } catch(OperationCanceledException) {}
             catch(Exception) {
                 if(cutting && frameJob==current) {
-                    preview.Source=null;Text("FrameMessage").Text="Nie udało się odczytać klatki. Przesuń suwak.";
+                    preview.Source=null;Text("FrameMessage").Text="Could not read the frame. Move the slider and try again.";
                     status.Visibility=Visibility.Visible;
                 }
             } finally {if(frameJob==current) frameJob=null;current.Dispose();}

@@ -93,13 +93,13 @@
      <TextBlock Name="Product" Text="Custom GUI Creator" FontSize="21" FontWeight="Bold"/>
      <Border Width="1" Background="#383A49" Height="24" Margin="17,0"/>
      <TextBlock Name="Brand" Text="1.2" Foreground="#ABAFC6" FontSize="15"/>
-     <Button Name="GuiMenu" Content="Lista GUI" Margin="9,0,0,0" Height="36" Visibility="Collapsed"/>
-     <Button Name="Export" DockPanel.Dock="Right" Margin="10,0,0,0" Background="#AD93FF" BorderBrush="#C4AFFF" Foreground="#161127" Height="39" Padding="19,0" ToolTip="Zapisz paczkę zasobów (Ctrl+S)">
-      <StackPanel Orientation="Horizontal"><Path Stroke="#211739" StrokeThickness="1.7" Data="M 7,0 L7,10 M3,6 L7,10 L11,6 M0,10 L0,14 L14,14 L14,10" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="Eksportuj ZIP" FontSize="14"/></StackPanel>
+     <Button Name="GuiMenu" Content="Layouts" Margin="9,0,0,0" Height="36" Visibility="Collapsed"/>
+     <Button Name="Export" DockPanel.Dock="Right" Margin="10,0,0,0" Background="#AD93FF" BorderBrush="#C4AFFF" Foreground="#161127" Height="39" Padding="19,0" ToolTip="Export resource pack (Ctrl+S)">
+      <StackPanel Orientation="Horizontal"><Path Stroke="#211739" StrokeThickness="1.7" Data="M 7,0 L7,10 M3,6 L7,10 L11,6 M0,10 L0,14 L14,14 L14,10" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="Export ZIP" FontSize="14"/></StackPanel>
      </Button>
-     <Button Name="Help" DockPanel.Dock="Right" Content="Jak wgrać?" Background="Transparent" Height="39" ToolTip="Instalacja paczki i moda (F1)"/>
-     <Button Name="SaveProject" DockPanel.Dock="Right" Content="Zapisz projekt" Height="39" Margin="0,0,9,0" ToolTip="Zapisz ustawienia i ścieżki do plików (.kadr)"/>
-     <Button Name="OpenProject" DockPanel.Dock="Right" Content="Otwórz projekt" Height="39" Margin="0,0,9,0" ToolTip="Wczytaj zapisane GUI z pliku .kadr"/>
+     <Button Name="Help" DockPanel.Dock="Right" Content="Installation" Background="Transparent" Height="39" ToolTip="Install the pack and mod (F1)"/>
+     <Button Name="SaveProject" DockPanel.Dock="Right" Content="Save project" Height="39" Margin="0,0,9,0" ToolTip="Save settings and media paths (.kadr)"/>
+     <Button Name="OpenProject" DockPanel.Dock="Right" Content="Open project" Height="39" Margin="0,0,9,0" ToolTip="Load a saved .kadr project"/>
      <TextBlock Name="Game" HorizontalAlignment="Right" Text="Java   1.21.10" Foreground="#B4B6CF" Margin="0,0,19,0" FontSize="13"/>
     </DockPanel>
    </Border>
@@ -111,22 +111,22 @@
       <StackPanel Margin="15,15,15,6">
        <DockPanel>
         <Border DockPanel.Dock="Right" CornerRadius="7" Background="#342C50" Padding="9,4"><TextBlock Name="GuiCount" Foreground="#CFBBFF" FontWeight="SemiBold" FontSize="12"/></Border>
-        <TextBlock Text="Wybierz GUI" FontSize="17" FontWeight="SemiBold"/>
+        <TextBlock Text="GUI layouts" FontSize="17" FontWeight="SemiBold"/>
        </DockPanel>
        <Grid Margin="0,12,0,8">
         <TextBox Name="GuiSearch" Height="33" Padding="10,0,26,0" MaxLength="55" VerticalContentAlignment="Center"/>
-        <TextBlock Name="GuiPrompt" Text="Szukaj GUI…" IsHitTestVisible="False" FontSize="13" Foreground="#9C9FB7" Margin="10,0"/>
+        <TextBlock Name="GuiPrompt" Text="Search layouts…" IsHitTestVisible="False" FontSize="13" Foreground="#9C9FB7" Margin="10,0"/>
         <Button Name="GuiClearSearch" Content="×" Padding="0" FontSize="17" Width="25" Height="25" Foreground="#C5C6D9" Background="Transparent" BorderThickness="0" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="2"/>
        </Grid>
-       <CheckBox Name="GuiFilter" Content="Tylko zaznaczone" ToolTip="Pokaż wyłącznie ekrany, które znajdą się w ZIP-ie"/>
+       <CheckBox Name="GuiFilter" Content="Selected only" ToolTip="Show only layouts included in the exported ZIP"/>
       </StackPanel>
       <ScrollViewer Grid.Row="1" Name="GuiScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,3,2,4">
        <StackPanel Name="GuiRows" Margin="8,0,3,4"/>
       </ScrollViewer>
       <Border Grid.Row="2" BorderBrush="#343648" BorderThickness="0,1,0,0" Padding="14,11">
        <StackPanel>
-        <TextBlock Text="Zaznacz pola do eksportu. Kliknij nazwę, żeby edytować." TextWrapping="Wrap" Foreground="#ADB0C6" FontSize="12" LineHeight="17"/>
-        <Button Name="GuiNone" Content="Odznacz wszystkie" Margin="0,9,0,0" Height="30" Padding="6,0" FontSize="12" ToolTip="Zostawia Twoje ustawienia w projekcie"/>
+        <TextBlock Text="Check a box to export a layout. Click its name to edit it." TextWrapping="Wrap" Foreground="#ADB0C6" FontSize="12" LineHeight="17"/>
+        <Button Name="GuiNone" Content="Uncheck all" Margin="0,9,0,0" Height="30" Padding="6,0" FontSize="12" ToolTip="Keep all edits in the project"/>
        </StackPanel>
       </Border>
      </Grid>
@@ -135,15 +135,15 @@
      <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="12"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <Border Background="#1B1D29" BorderBrush="#323444" BorderThickness="1" CornerRadius="13" Padding="16,0">
       <DockPanel>
-       <Button DockPanel.Dock="Right" Name="Open" Height="38" Margin="10,0,0,0" Padding="14,0" Background="#35304D" Foreground="#DFD2FF" BorderBrush="#534774" ToolTip="Wybierz GIF, zdjęcie lub film (Ctrl+O)">
-        <StackPanel Orientation="Horizontal"><Path Data="M0,6 L12,6 M6,0 L6,12" Stroke="#DECEFF" StrokeThickness="1.8" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock Text="Dodaj plik"/></StackPanel>
+       <Button DockPanel.Dock="Right" Name="Open" Height="38" Margin="10,0,0,0" Padding="14,0" Background="#35304D" Foreground="#DFD2FF" BorderBrush="#534774" ToolTip="Choose an image, GIF or video (Ctrl+O)">
+        <StackPanel Orientation="Horizontal"><Path Data="M0,6 L12,6 M6,0 L6,12" Stroke="#DECEFF" StrokeThickness="1.8" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock Text="Add media"/></StackPanel>
        </Button>
        <Border Width="42" Height="42" Background="#302941" CornerRadius="9" Margin="0,0,13,0">
         <Path Data="M2,1 L20,1 Q22,1 22,3 L22,17 Q22,19 20,19 L2,19 Q0,19 0,17 L0,3 Q0,1 2,1 Z M0,15 L7,8 L15,16 M12,13 L16,9 L22,15 M16,5 A1.3,1.3 0 1 1 13.4,5 A1.3,1.3 0 1 1 16,5" StrokeThickness="1.7" Stroke="#B9A1FF" VerticalAlignment="Center" HorizontalAlignment="Center" StrokeLineJoin="Round"/>
        </Border>
        <StackPanel VerticalAlignment="Center">
-        <TextBlock Name="FileName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Wczytywanie…"/>
-        <TextBlock Name="FileInfo" Style="{StaticResource Small}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" Text="Przeciągnij plik do okna"/>
+        <TextBlock Name="FileName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Loading…"/>
+        <TextBlock Name="FileInfo" Style="{StaticResource Small}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" Text="Drop a file here"/>
        </StackPanel>
       </DockPanel>
      </Border>
@@ -152,13 +152,13 @@
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="30"/><RowDefinition Height="61"/></Grid.RowDefinitions>
        <StackPanel Margin="16,0">
         <DockPanel Height="45">
-         <CheckBox Name="Include" DockPanel.Dock="Right" Content="Dodaj do ZIP" Margin="7,0,0,0" ToolTip="Włącz lub wyłącz tylko ten ekran. Ustawienia zostaną w projekcie."/>
+         <CheckBox Name="Include" DockPanel.Dock="Right" Content="Add to ZIP" Margin="7,0,0,0" ToolTip="Include this layout in the export. Unchecking it keeps your settings."/>
          <TextBlock Name="GuiTitle" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="#F6F4FF"/>
         </DockPanel>
         <DockPanel Name="InventoryTools" Height="35" Margin="0,0,0,8">
-         <TextBlock FontSize="12" FontWeight="SemiBold" Text="Pole 2×2" Margin="0,0,8,0"/>
+         <TextBlock FontSize="12" FontWeight="SemiBold" Text="2 × 2 grid" Margin="0,0,8,0"/>
          <UniformGrid Name="CraftGroup" Columns="2" Width="180" VerticalAlignment="Center"/>
-         <CheckBox Name="Avatar" Content="Postać" HorizontalAlignment="Right" IsChecked="True" ToolTip="Postać i wyposażenie są tylko w podglądzie."/>
+         <CheckBox Name="Avatar" Content="Player" HorizontalAlignment="Right" IsChecked="True" ToolTip="The player and equipment are shown in the preview only."/>
         </DockPanel>
        </StackPanel>
        <Border Grid.Row="1" Margin="1,0" ClipToBounds="True">
@@ -171,20 +171,20 @@
          </Grid.Background>
          <Grid Margin="18,14">
           <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
-           <Image Name="CanvasImage" Width="528" Height="498" Stretch="Fill" Cursor="SizeAll" ToolTip="Przesuń obraz myszą. Rolka zmienia skalę. Dwuklik wyśrodkuje."/>
+           <Image Name="CanvasImage" Width="528" Height="498" Stretch="Fill" Cursor="SizeAll" ToolTip="Drag to move. Scroll to zoom. Double-click to center."/>
           </Viewbox>
          </Grid>
         </Grid>
        </Border>
-       <TextBlock Grid.Row="2" Name="Gesture" Text="Przeciągnij tło, aby zmienić kadr   •   Rolka zmienia skalę" Style="{StaticResource Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0"/>
+       <TextBlock Grid.Row="2" Name="Gesture" Text="Drag to reposition   •   Scroll to zoom   •   Double-click to center" Style="{StaticResource Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0"/>
        <Border Grid.Row="3" BorderBrush="#303141" BorderThickness="0,1,0,0" Padding="16,0">
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="124"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <Button Name="Play" Height="36" Width="36" FontSize="15" Padding="0" Foreground="#D7C6FF" Content="Ⅱ" ToolTip="Odtwórz lub wstrzymaj (spacja)"/>
+         <Button Name="Play" Height="36" Width="36" FontSize="15" Padding="0" Foreground="#D7C6FF" Content="Ⅱ" ToolTip="Play or pause (Space)"/>
          <Slider Grid.Column="1" Name="Seek" Margin="8,0,15,0" Minimum="0" Maximum="4000" IsSnapToTickEnabled="False"/>
          <TextBlock Grid.Column="2" Name="Timer" FontFamily="Consolas" Foreground="#D3D3E5" FontSize="13" HorizontalAlignment="Right"/>
-         <Button Grid.Column="3" Name="Cut" Height="34" Padding="12,0" Margin="12,0,0,0" Foreground="#E1D2FF" Background="#36304F" BorderBrush="#5E4E85" ToolTip="Wybierz fragment z całego filmu lub GIF-a (Ctrl+T)">
-          <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C6;" Margin="0,0,7,0"/><TextBlock Text="Przytnij"/></StackPanel>
+         <Button Grid.Column="3" Name="Cut" Height="34" Padding="12,0" Margin="12,0,0,0" Foreground="#E1D2FF" Background="#36304F" BorderBrush="#5E4E85" ToolTip="Choose a section of the full video or GIF (Ctrl+T)">
+          <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C6;" Margin="0,0,7,0"/><TextBlock Text="Trim"/></StackPanel>
          </Button>
         </Grid>
        </Border>
@@ -194,35 +194,35 @@
     <Border Grid.Column="3" Background="#1B1D29" BorderBrush="#333545" BorderThickness="1" CornerRadius="13" Padding="0,3">
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0">
       <StackPanel Margin="19,10,19,8">
-       <DockPanel><Button Name="Reset" Content="Resetuj" Padding="8,0" FontSize="12" DockPanel.Dock="Right" Height="26" Foreground="#CBB8FF" Background="#27253A" BorderBrush="#3F3956"/><TextBlock Text="Kadrowanie" Style="{StaticResource Section}"/></DockPanel>
+       <DockPanel><Button Name="Reset" Content="Reset" Padding="8,0" FontSize="12" DockPanel.Dock="Right" Height="26" Foreground="#CBB8FF" Background="#27253A" BorderBrush="#3F3956"/><TextBlock Text="Framing" Style="{StaticResource Section}"/></DockPanel>
        <UniformGrid Name="FitGroup" Columns="3" Margin="0,10,0,9"/>
-       <Grid><TextBlock Text="Rozmiar"/><TextBlock Style="{StaticResource Readout}" Name="ZoomLabel"/></Grid>
+       <Grid><TextBlock Text="Zoom"/><TextBlock Style="{StaticResource Readout}" Name="ZoomLabel"/></Grid>
        <Slider Name="Zoom" Minimum="20" Maximum="400" Value="100" LargeChange="10"/>
-       <DockPanel Margin="0,4,0,0"><Button Name="Center" DockPanel.Dock="Right" Content="Wyśrodkuj" Height="26" Padding="9,0" FontSize="12"/><CheckBox Name="Pixel" Content="Ostre piksele" ToolTip="Skalowanie bez wygładzania"/></DockPanel>
+       <DockPanel Margin="0,4,0,0"><Button Name="Center" DockPanel.Dock="Right" Content="Center" Height="26" Padding="9,0" FontSize="12"/><CheckBox Name="Pixel" Content="Sharp pixels" ToolTip="Scale with nearest-neighbor sampling"/></DockPanel>
        <Border Style="{StaticResource Rule}"/>
-       <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Name="Swatches"/><TextBlock Text="Sloty" Style="{StaticResource Section}"/></DockPanel>
-       <Grid Margin="0,6,0,0"><TextBlock Text="Krycie slotów"/><TextBlock Name="ShadeLabel" Style="{StaticResource Readout}"/></Grid>
+       <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Name="Swatches"/><TextBlock Text="Slots" Style="{StaticResource Section}"/></DockPanel>
+       <Grid Margin="0,6,0,0"><TextBlock Text="Slot opacity"/><TextBlock Name="ShadeLabel" Style="{StaticResource Readout}"/></Grid>
        <Slider Name="Shade" Minimum="0" Maximum="100" Value="44"/>
-       <Grid Margin="0,4,0,0"><TextBlock Text="Przyciemnienie tła"/><TextBlock Name="DimLabel" Style="{StaticResource Readout}"/></Grid>
+       <Grid Margin="0,4,0,0"><TextBlock Text="Darken background"/><TextBlock Name="DimLabel" Style="{StaticResource Readout}"/></Grid>
        <Slider Name="Dim" Minimum="0" Maximum="100" Value="8"/>
-       <CheckBox Name="TitleBg" Content="Jasne tło napisów" IsChecked="True" Margin="0,6,0,2" ToolTip="Wyłącz, żeby ukryć jasne paski pod napisami gry."/>
+       <CheckBox Name="TitleBg" Content="Light label backgrounds" IsChecked="True" Margin="0,6,0,2" ToolTip="Turn off the light strips behind in-game labels."/>
        <Border Style="{StaticResource Rule}"/>
-       <DockPanel><CheckBox DockPanel.Dock="Right" Name="Still" Content="Jedna klatka" ToolTip="Eksportuje aktualny obraz zamiast pętli."/><TextBlock Text="Animacja" Style="{StaticResource Section}"/></DockPanel>
+       <DockPanel><CheckBox DockPanel.Dock="Right" Name="Still" Content="Single frame" ToolTip="Export the selected frame as a still image."/><TextBlock Text="Animation" Style="{StaticResource Section}"/></DockPanel>
        <StackPanel Name="MotionTools">
-        <Grid Margin="0,6,0,0"><TextBlock Text="Prędkość"/><TextBlock Name="SpeedLabel" Style="{StaticResource Readout}"/></Grid>
+        <Grid Margin="0,6,0,0"><TextBlock Text="Speed"/><TextBlock Name="SpeedLabel" Style="{StaticResource Readout}"/></Grid>
         <Slider Name="Speed" Minimum="25" Maximum="400" Value="100" TickFrequency="5" LargeChange="25"/>
         <DockPanel Margin="0,5,0,0"><TextBlock Text="FPS" Margin="0,0,14,0"/><UniformGrid Columns="5" Name="FpsGroup"/></DockPanel>
        </StackPanel>
        <Grid Name="TrimBar" Margin="0,11,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBox Name="From" ToolTip="Początek w sekundach, np. 3,5" MaxLength="11"/>
+        <TextBox Name="From" ToolTip="Start time in seconds, e.g. 3.5" MaxLength="11"/>
         <TextBlock Grid.Column="1" Text="–" Margin="6,0" Foreground="#A2A5BC"/>
-        <TextBox Grid.Column="2" Name="To" ToolTip="Koniec w sekundach" MaxLength="11"/>
-        <Button Grid.Column="3" Name="Trim" Padding="8,0" Height="30" FontSize="12" Margin="8,0,0,0" Content="Zastosuj" ToolTip="Zastosuj zakres w sekundach"/>
+        <TextBox Grid.Column="2" Name="To" ToolTip="End time in seconds" MaxLength="11"/>
+        <Button Grid.Column="3" Name="Trim" Padding="8,0" Height="30" FontSize="12" Margin="8,0,0,0" Content="Apply" ToolTip="Apply the start and end times"/>
        </Grid>
-       <TextBlock Name="TrimHint" Margin="0,6,0,0" Style="{StaticResource Small}" TextWrapping="Wrap" Text="Zakres w sekundach, do 12 s"/>
+       <TextBlock Name="TrimHint" Margin="0,6,0,0" Style="{StaticResource Small}" TextWrapping="Wrap" Text="Range in seconds, up to 12 s"/>
        <Border Style="{StaticResource Rule}"/>
-       <Grid><TextBlock Text="Jakość" Style="{StaticResource Section}"/><TextBlock Name="Dims" Style="{StaticResource Readout}"/></Grid>
+       <Grid><TextBlock Text="Quality" Style="{StaticResource Section}"/><TextBlock Name="Dims" Style="{StaticResource Readout}"/></Grid>
        <UniformGrid Name="ScaleGroup" Margin="0,10,0,9" Columns="4"/>
        <TextBlock Name="Summary" FontSize="12" LineHeight="17" TextWrapping="Wrap" Foreground="#AEB1CA"/>
       </StackPanel>
@@ -235,8 +235,8 @@
     <Grid>
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel Margin="0,0,0,13">
-      <Button DockPanel.Dock="Right" Name="CutReset" Content="Od początku" Padding="11,0" FontSize="12" Height="29" ToolTip="Wróć do pierwszych 12 sekund materiału"/>
-      <TextBlock Text="Przytnij materiał" FontSize="20" FontWeight="SemiBold"/>
+      <Button DockPanel.Dock="Right" Name="CutReset" Content="Reset range" Padding="11,0" FontSize="12" Height="29" ToolTip="Select the first 12 seconds of the source"/>
+      <TextBlock Text="Trim clip" FontSize="20" FontWeight="SemiBold"/>
       <TextBlock Name="CutInfo" Foreground="#AEB3CD" FontSize="12" Margin="14,0,14,0" TextTrimming="CharacterEllipsis"/>
      </DockPanel>
      <Border Grid.Row="1" CornerRadius="10" Background="#0D0E16" ClipToBounds="True">
@@ -246,38 +246,38 @@
         <TextBlock Name="CutTime" FontFamily="Consolas" FontSize="14" Foreground="White"/>
        </Border>
        <Border Name="FrameStatus" Visibility="Collapsed" CornerRadius="6" Padding="12,7" Background="#EE201F30" VerticalAlignment="Center" HorizontalAlignment="Center">
-        <TextBlock Name="FrameMessage" Text="Wczytuję klatkę…" TextWrapping="Wrap" MaxWidth="430"/>
+        <TextBlock Name="FrameMessage" Text="Loading frame…" TextWrapping="Wrap" MaxWidth="430"/>
        </Border>
       </Grid>
      </Border>
      <StackPanel Grid.Row="2" Margin="0,10,0,0">
-      <Grid><TextBlock Text="Przewijaj film i ustaw granice fragmentu" Style="{StaticResource Small}"/><TextBlock Name="CutLength" Foreground="#80E7CE" FontWeight="SemiBold" HorizontalAlignment="Right"/></Grid>
-      <Slider Name="SourceSeek" Margin="6,5,6,0" Maximum="1" IsSnapToTickEnabled="False" SmallChange="40" LargeChange="1000" ToolTip="Cały materiał źródłowy"/>
+      <Grid><TextBlock Text="Scrub through the source and set both markers" Style="{StaticResource Small}"/><TextBlock Name="CutLength" Foreground="#80E7CE" FontWeight="SemiBold" HorizontalAlignment="Right"/></Grid>
+      <Slider Name="SourceSeek" Margin="6,5,6,0" Maximum="1" IsSnapToTickEnabled="False" SmallChange="40" LargeChange="1000" ToolTip="Full source timeline"/>
       <Canvas Name="CutTrack" Height="29" Background="Transparent" Margin="13,0,13,0" ClipToBounds="False">
        <Border Name="TrackBg" Canvas.Top="6" Height="16" Background="#303349" CornerRadius="4"/>
-       <Thumb Name="CutRange" Height="16" Canvas.Top="6" Cursor="SizeAll" ToolTip="Przesuń zaznaczony fragment">
+       <Thumb Name="CutRange" Height="16" Canvas.Top="6" Cursor="SizeAll" ToolTip="Move the selected range">
         <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#3A776F" CornerRadius="3" BorderBrush="#74D3C5" BorderThickness="0,1"><TextBlock Text="···" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#BAFFF3" LineHeight="12"/></Border></ControlTemplate></Thumb.Template>
        </Thumb>
-       <Thumb Name="CutLeft" Canvas.Top="2" Width="13" Height="24" Cursor="SizeWE" ToolTip="Przeciągnij początek">
+       <Thumb Name="CutLeft" Canvas.Top="2" Width="13" Height="24" Cursor="SizeWE" ToolTip="Drag the start marker">
         <Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="4,0,0,4" Background="#85E9CF"><Border Background="#164440" Width="2" Height="12"/></Border></ControlTemplate></Thumb.Template>
        </Thumb>
-       <Thumb Name="CutRight" Canvas.Top="2" Width="13" Height="24" Cursor="SizeWE" ToolTip="Przeciągnij koniec">
+       <Thumb Name="CutRight" Canvas.Top="2" Width="13" Height="24" Cursor="SizeWE" ToolTip="Drag the end marker">
         <Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="0,4,4,0" Background="#85E9CF"><Border Background="#164440" Width="2" Height="12"/></Border></ControlTemplate></Thumb.Template>
        </Thumb>
        <Border Name="Indicator" IsHitTestVisible="False" Width="2" Height="28" Background="#EEE6FF"/>
       </Canvas>
       <Grid Margin="0,8,0,0">
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <DockPanel><Button Name="InHere" Height="32" Content="Tu początek" Padding="11,0" ToolTip="Ustaw bieżącą klatkę jako początek (I)"/><TextBox Name="CutFrom" TextAlignment="Center" Width="100" MaxLength="11" Margin="6,0" Height="32" ToolTip="Początek w sekundach"/><TextBlock Text="s" Style="{StaticResource Small}"/></DockPanel>
+       <DockPanel><Button Name="InHere" Height="32" Content="Set start" Padding="11,0" ToolTip="Set the current frame as the start (I)"/><TextBox Name="CutFrom" TextAlignment="Center" Width="100" MaxLength="11" Margin="6,0" Height="32" ToolTip="Start time in seconds"/><TextBlock Text="s" Style="{StaticResource Small}"/></DockPanel>
        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0">
-        <Button Name="StepBack" Content="−0,1 s" Height="31" Padding="9,0" FontSize="12"/><Button Name="StepForward" Content="+0,1 s" Height="31" Padding="9,0" FontSize="12" Margin="5,0,0,0"/>
+        <Button Name="StepBack" Content="−0.1 s" Height="31" Padding="9,0" FontSize="12"/><Button Name="StepForward" Content="+0.1 s" Height="31" Padding="9,0" FontSize="12" Margin="5,0,0,0"/>
        </StackPanel>
-       <DockPanel Grid.Column="2"><Button Name="OutHere" Content="Tu koniec" Height="32" Padding="11,0" ToolTip="Ustaw bieżącą pozycję jako koniec (O)"/><TextBox Name="CutTo" TextAlignment="Center" Width="100" MaxLength="11" Margin="6,0" Height="32" ToolTip="Koniec w sekundach"/><TextBlock Text="s" Style="{StaticResource Small}"/></DockPanel>
+       <DockPanel Grid.Column="2"><Button Name="OutHere" Content="Set end" Height="32" Padding="11,0" ToolTip="Set the current position as the end (O)"/><TextBox Name="CutTo" TextAlignment="Center" Width="100" MaxLength="11" Margin="6,0" Height="32" ToolTip="End time in seconds"/><TextBlock Text="s" Style="{StaticResource Small}"/></DockPanel>
       </Grid>
       <DockPanel Margin="0,16,0,0">
-       <Button DockPanel.Dock="Right" Name="CutOK" Content="Zastosuj wycinek" Background="#AE92FF" BorderBrush="#C4ADFF" Foreground="#19132C" Height="36" Padding="16,0" Margin="8,0,0,0"/>
-       <Button DockPanel.Dock="Right" Name="CutCancel" Content="Anuluj"/>
-       <TextBlock Name="CutTip" Text="Zielone uchwyty wyznaczają początek i koniec pętli." Foreground="#AEB3CD" FontSize="12" TextWrapping="Wrap" Margin="0,0,12,0"/>
+       <Button DockPanel.Dock="Right" Name="CutOK" Content="Apply trim" Background="#AE92FF" BorderBrush="#C4ADFF" Foreground="#19132C" Height="36" Padding="16,0" Margin="8,0,0,0"/>
+       <Button DockPanel.Dock="Right" Name="CutCancel" Content="Cancel"/>
+       <TextBlock Name="CutTip" Text="The green handles mark the start and end of the loop." Foreground="#AEB3CD" FontSize="12" TextWrapping="Wrap" Margin="0,0,12,0"/>
       </DockPanel>
      </StackPanel>
     </Grid>
@@ -285,7 +285,7 @@
   </Border>
   <Border Name="Busy" Background="#C30E0E18" Visibility="Collapsed">
    <Border VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="14" Background="#222432" BorderBrush="#47465C" BorderThickness="1" Padding="26" Width="350">
-    <StackPanel><TextBlock Name="BusyText" Text="Wczytuję…" FontSize="17" FontWeight="SemiBold"/><ProgressBar Name="Progress" Margin="0,18,0,20" Minimum="0" Maximum="100" Height="7" Foreground="#B295FF" Background="#161620" BorderThickness="0"/><Button Name="Cancel" HorizontalAlignment="Right" Content="Anuluj"/></StackPanel>
+    <StackPanel><TextBlock Name="BusyText" Text="Loading…" FontSize="17" FontWeight="SemiBold"/><ProgressBar Name="Progress" Margin="0,18,0,20" Minimum="0" Maximum="100" Height="7" Foreground="#B295FF" Background="#161620" BorderThickness="0"/><Button Name="Cancel" HorizontalAlignment="Right" Content="Cancel"/></StackPanel>
    </Border>
   </Border>
  </Grid>

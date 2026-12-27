@@ -37,7 +37,7 @@ namespace Kadr {
             Limited=Count<requested;
             Columns=Math.Min((int)Math.Ceiling(Math.Sqrt(Count)),2048/(Width*Scale));
             Rows=Math.Min((Count+Columns-1)/Columns,2048/(Height*Scale));
-            if(Pages>48 || Columns<1 || Rows<1) throw new InvalidOperationException("Wybierz krótszą animację.");
+            if(Pages>48 || Columns<1 || Rows<1) throw new InvalidOperationException("Choose a shorter animation.");
         }
     }
 
@@ -56,9 +56,9 @@ namespace Kadr {
                     using(var f=new Font("Segoe UI",8.5f*scale,FontStyle.Bold,GraphicsUnit.Pixel)) {
                         int n=0;
                         foreach(var r in spec.Labels) {
-                            string caption=n++==0?spec.Title.Split('·')[0].Trim():"Ekwipunek";
-                            if(spec.ChestRows==6 && n==1)caption="Duża skrzynia";
-                            if(spec.Id=="recipe_book")caption="Szukaj…";
+                            string caption=n++==0?spec.Title.Split('·')[0].Trim():"Inventory";
+                            if(spec.ChestRows==6 && n==1)caption="Large Chest";
+                            if(spec.Id=="recipe_book")caption="Search…";
                             g.DrawString(caption,f,Brushes.DarkSlateGray,new RectangleF((r.X+1)*scale,r.Y*scale,(r.Width-2)*scale,r.Height*scale),StringFormat.GenericTypographic);
                         }
                     }
@@ -181,7 +181,7 @@ namespace Kadr {
             Block(101,62,18,16,edge); Block(102,63,16,14,Color.FromArgb(68,162,94));
             Block(104,66,5,8,Color.WhiteSmoke); Block(110,66,5,8,Color.WhiteSmoke);
             using(var f=new Font("Segoe UI",8.6f*scale,FontStyle.Bold,GraphicsUnit.Pixel))
-                g.DrawString("Tworzenie",f,Brushes.DarkSlateGray,96*scale,4*scale);
+                g.DrawString("Crafting",f,Brushes.DarkSlateGray,96*scale,4*scale);
         }
     }
 }

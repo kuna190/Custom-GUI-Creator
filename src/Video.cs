@@ -63,7 +63,7 @@ namespace Kadr {
                     if(duration.type==21 || duration.type==20) clip.Total=(int)Math.Min(int.MaxValue,duration.value/10000);
                     PropVariantClear(ref duration);
                 }
-                if(clip.Total>0 && from>=clip.Total) throw new InvalidDataException("Wybierz początek przed końcem filmu.");
+                if(clip.Total>0 && from>=clip.Total) throw new InvalidDataException("Choose a start time before the end of the video.");
                 Check(MFCreateMediaType(out type));
                 var set=Method<SetGuid>(type,24);
                 Check(set(type,ref Major,ref VideoType)); Check(set(type,ref Subtype,ref RGB32));
@@ -73,7 +73,7 @@ namespace Kadr {
                 int w=(int)(size>>32), h=(int)size, paddedH=h;
                 Clip.Guard(w,h);
                 if(Method<GetUInt>(fmt,7)(fmt,ref Pitch,out int stride)<0 || stride==0) stride=-(w*4);
-                if(Math.Abs((long)stride)<4*w || Math.Abs((long)stride)>4L*w+65536) throw new InvalidDataException("Nieobsługiwany rozmiar wiersza wideo.");
+                if(Math.Abs((long)stride)<4*w || Math.Abs((long)stride)>4L*w+65536) throw new InvalidDataException("Unsupported video frame stride.");
                 bool turn=rotation==90 || rotation==270;
                 clip.Width=turn?h:w; clip.Height=turn?w:h;
                 if(from>0) {
@@ -91,7 +91,7 @@ namespace Kadr {
                     int hr=next(reader,VideoStream,0,out int index,out int flags,out long stamp,out IntPtr sample);
                     try {
                         Check(hr);
-                        if((flags&1)!=0) throw new InvalidDataException("Windows nie odczytał tego strumienia wideo.");
+                        if((flags&1)!=0) throw new InvalidDataException("Windows could not read this video stream.");
                         if((flags&2)!=0) break;
                         if((flags&32)!=0) {
                             Release(fmt); fmt=IntPtr.Zero;
@@ -99,9 +99,9 @@ namespace Kadr {
                             Check(Method<GetLong>(fmt,8)(fmt,ref Size,out long updated));
                             int codedW=(int)(updated>>32);
                             paddedH=(int)updated;
-                            if(codedW<w || codedW>w+255 || paddedH<h || paddedH>h+255) throw new InvalidDataException("Film zmienia rozdzielczość w trakcie odtwarzania.");
+                            if(codedW<w || codedW>w+255 || paddedH<h || paddedH>h+255) throw new InvalidDataException("The video changes resolution during playback.");
                             stride=Method<GetUInt>(fmt,7)(fmt,ref Pitch,out int value)>=0 && value!=0 ? value : -codedW*4;
-                            if(Math.Abs((long)stride)<4*w || Math.Abs((long)stride)>4L*w+65536) throw new InvalidDataException("Błędny format wideo.");
+                            if(Math.Abs((long)stride)<4*w || Math.Abs((long)stride)>4L*w+65536) throw new InvalidDataException("Invalid video format.");
                         }
                         if(sample==IntPtr.Zero) continue;
                         double ms=stamp/10000.0-from;
@@ -118,7 +118,7 @@ namespace Kadr {
                             Check(Method<ToBuffer>(sample,41)(sample,out buffer));
                             Check(Method<Lock>(buffer,3)(buffer,out IntPtr data,out int max,out int len));
                             try {
-                                if((long)Math.Abs(stride)*(paddedH-1)+w*4>len) throw new InvalidDataException("Niepełna klatka wideo.");
+                                if((long)Math.Abs(stride)*(paddedH-1)+w*4>len) throw new InvalidDataException("Incomplete video frame.");
                                 var top=stride<0 ? IntPtr.Add(data,Math.Abs(stride)*(paddedH-1)) : data;
                                 using(var input=new Bitmap(w,h,stride,PixelFormat.Format32bppRgb,top)) {
                                     var bmp=Clip.Fit(input,oneFrame?100:expected);
@@ -139,7 +139,7 @@ namespace Kadr {
                         progress(local*100/range);
                     } finally { Release(sample); }
                 }
-                if(clip.Frames.Count==0) throw new InvalidDataException("Brak klatek w wybranym fragmencie. Wybierz wcześniejszy początek.");
+                if(clip.Frames.Count==0) throw new InvalidDataException("No frames found in this section. Try an earlier start time.");
                 clip.Length=clip.Total>0 ? range : Math.Min(range,last+33);
                 if(clip.Total<=0) clip.Total=from+clip.Length;
             } finally {Release(native); Release(fmt); Release(type); Release(reader); Release(attrs); MFShutdown();}

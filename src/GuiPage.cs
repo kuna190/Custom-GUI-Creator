@@ -20,7 +20,7 @@ namespace Kadr {
             cancel.ThrowIfCancellationRequested();
             Clip clip=string.IsNullOrEmpty(Media)?Demo.Create():Clip.Open(Media,Offset,progress,cancel);
             if(Options.Start>=clip.Length || Options.End>clip.Length || Offset!=clip.Offset) {
-                clip.Dispose();throw new InvalidDataException("Długość pliku zmieniła się. Wczytaj go ponownie.");
+                clip.Dispose();throw new InvalidDataException("The duration of the source file has changed. Import it again.");
             }
             return clip;
         }

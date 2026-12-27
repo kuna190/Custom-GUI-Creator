@@ -8,7 +8,7 @@ using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Custom GUI Creator")]
-[assembly: AssemblyDescription("Kreator teł GUI do Minecraft Java Edition")]
+[assembly: AssemblyDescription("Custom backgrounds for Minecraft Java Edition")]
 [assembly: AssemblyProduct("Custom GUI Creator")]
 [assembly: AssemblyVersion("1.2.0.0")]
 [assembly: AssemblyFileVersion("1.2.0.0")]
@@ -26,8 +26,8 @@ namespace Kadr {
             }
         }
         [STAThread] public static int Main(string[] args) {
-            Thread.CurrentThread.CurrentCulture=CultureInfo.GetCultureInfo("pl-PL");
-            Thread.CurrentThread.CurrentUICulture=CultureInfo.GetCultureInfo("pl-PL");
+            Thread.CurrentThread.CurrentCulture=CultureInfo.GetCultureInfo("en-US");
+            Thread.CurrentThread.CurrentUICulture=CultureInfo.GetCultureInfo("en-US");
             try {
                 var app=new Application();
                 var studio=new Studio();
@@ -35,7 +35,7 @@ namespace Kadr {
                 if(args.Length==1 && (File.Exists(args[0])||Directory.Exists(args[0]))) win.Loaded+=(o,e)=>studio.Import(args[0]);
                 return app.Run(win);
             } catch(Exception e) {
-                MessageBox.Show("Nie udało się uruchomić edytora.\n\n"+e.GetBaseException().Message,"Custom GUI Creator",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show("The editor could not start.\n\n"+e.GetBaseException().Message,"Custom GUI Creator",MessageBoxButton.OK,MessageBoxImage.Error);
                 return 1;
             }
         }

@@ -16,7 +16,7 @@ namespace Kadr {
         const string Base="assets/kadr/";
         public static Stream Resource(string name) {
             var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
-            if(stream==null) throw new InvalidDataException("Brak zasobu programu " + name);
+            if(stream==null) throw new InvalidDataException("Missing application resource " + name);
             return stream;
         }
         static void Entry(ZipArchive zip,string name,byte[] buffer) {
@@ -78,9 +78,9 @@ namespace Kadr {
             if(File.Exists(file) && !replace) {
                 using(var existing=File.OpenRead(file))
                 using(var embedded=Resource("fabric.jar")) {
-                    if(existing.Length!=embedded.Length) throw new IOException("W tym folderze jest już inna wersja moda Custom GUI Creator. Wybierz inny folder lub zapisz mod oddzielnie.");
+                    if(existing.Length!=embedded.Length) throw new IOException("This folder already contains a different version of the mod. Choose a new folder or save the mod separately.");
                     for(int i=0;i<existing.Length;i++)
-                        if(existing.ReadByte()!=embedded.ReadByte()) throw new IOException("Plik moda o tej nazwie jest inny. Wybierz inny folder.");
+                        if(existing.ReadByte()!=embedded.ReadByte()) throw new IOException("A different mod file has the same name. Choose another folder.");
                 }
                 return file;
             }
@@ -99,8 +99,8 @@ namespace Kadr {
             return Build(file,pages.Where(x=>x.Enabled).Select(x=>x.Snapshot()).ToArray(),null,progress,cancel);
         }
         static string Build(string file,GuiPage[] pages,Clip supplied,Action<int> progress,CancellationToken cancel) {
-            if(pages.Length==0) throw new InvalidOperationException("Zaznacz przynajmniej jedno GUI.");
-            if(pages.Select(x=>x.Layout.Id).Distinct().Count()!=pages.Length) throw new InvalidDataException("Powtórzone GUI.");
+            if(pages.Length==0) throw new InvalidOperationException("Check at least one layout.");
+            if(pages.Select(x=>x.Layout.Id).Distinct().Count()!=pages.Length) throw new InvalidDataException("Duplicate layout.");
             file=Path.GetFullPath(file);
             string tmp=Temp(file);
             bool needsMod=false;
@@ -108,7 +108,7 @@ namespace Kadr {
             try {
                 using(var output=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
                 using(var zip=new ZipArchive(output,ZipArchiveMode.Create,false)) {
-                    string label=pages.Length==1?pages[0].Layout.Title:"Wybrane GUI ("+pages.Length+")";
+                    string label=pages.Length==1?pages[0].Layout.Title:"Selected layouts ("+pages.Length+")";
                     Entry(zip,"pack.mcmeta",Encoding.UTF8.GetBytes("{\"pack\":{\"description\":\"Custom GUI Creator 1.2 • "+label+"\",\"min_format\":[69,0],\"max_format\":69}}"));
                     for(int i=0;i<pages.Length;i++) {
                         cancel.ThrowIfCancellationRequested();
@@ -130,7 +130,7 @@ namespace Kadr {
                     if(z.GetEntry("pack.png")==null || z.GetEntry("pack.mcmeta")==null || z.Entries.Count!=expected ||
                         z.Entries.Select(e=>e.FullName).Distinct().Count()!=expected ||
                         pages.Any(x=>z.GetEntry(x.Options.Routed?Base+"gui/"+x.Options.Key+".bin":x.Layout.Texture)==null))
-                        throw new InvalidDataException("Nie udało się potwierdzić zawartości paczki.");
+                        throw new InvalidDataException("The exported pack failed validation.");
                 }
                 string mod=needsMod?WriteMod(Path.Combine(Path.GetDirectoryName(file),ModName)):null;
                 Commit(tmp,file);

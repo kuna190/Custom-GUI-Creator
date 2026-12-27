@@ -37,7 +37,7 @@ namespace Kadr {
         static string Local(string path) {
             if(string.IsNullOrEmpty(path))return "";
             if(path.Length<3||!char.IsLetter(path[0])||path[1]!=':'||path[2]!='\\'||path.IndexOf(':',2)>=0)
-                throw new InvalidDataException("Użyj lokalnej ścieżki do materiału.");
+                throw new InvalidDataException("Use a local path for the source file.");
             return Path.GetFullPath(path);
         }
         public static GuiPage[] Read(string file,out int index) {
@@ -45,18 +45,18 @@ namespace Kadr {
             using(var reader=XmlReader.Create(file,new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=512000}))doc.Load(reader);
             var root=doc.DocumentElement;
             if(root==null || root.Name!="Kadr" || root.GetAttribute("format")!="12")
-                throw new InvalidDataException("To nie jest projekt Custom GUI Creator 1.2.");
+                throw new InvalidDataException("Choose a Custom GUI Creator 1.2 project.");
             var pages=GuiLayout.All.Select(x=>new GuiPage(x)).ToArray();
             index=Array.FindIndex(pages,x=>x.Layout.Id==root.GetAttribute("active"));
-            if(index<0)throw new InvalidDataException("Nieznany ekran w projekcie.");
+            if(index<0)throw new InvalidDataException("The project contains an unknown layout.");
             var seen=new HashSet<string>();
             foreach(XmlElement e in root.SelectNodes("gui")){
                 string id=e.GetAttribute("id");
                 var page=pages.FirstOrDefault(x=>x.Layout.Id==id);
-                if(page==null||!seen.Add(id))throw new InvalidDataException("Nieznany lub powtórzony ekran.");
+                if(page==null||!seen.Add(id))throw new InvalidDataException("The project contains an unknown or duplicate layout.");
                 double Num(string name,double lo,double hi) {
                     var n=double.Parse(e.GetAttribute(name),NumberStyles.Float,Inv);
-                    if(!(n>=lo && n<=hi))throw new InvalidDataException("Wartość poza zakresem: "+name);
+                    if(!(n>=lo && n<=hi))throw new InvalidDataException("Value outside the allowed range for "+name);
                     return n;
                 }
                 int Int(string name,int lo,int hi)=>(int)Num(name,lo,hi);
@@ -70,7 +70,7 @@ namespace Kadr {
                 s.Zoom=Num("zoom",.2,4);s.X=Num("x",-3.5,3.5);s.Y=Num("y",-3.5,3.5);s.Speed=Num("speed",.25,4);
                 s.Pixel=Flag("pixel");s.Still=Flag("still");
                 if((s.End!=0 && s.End<=s.Start) || !new[]{5,10,15,20,30}.Contains(s.Fps))
-                    throw new InvalidDataException("Nieprawidłowy wycinek lub FPS.");
+                    throw new InvalidDataException("The clip range or frame rate is invalid.");
             }
             return pages;
         }
@@ -80,33 +80,33 @@ namespace Kadr {
         async Task SaveProject() {
             if(Busy || cutting || !await ApplyTrim())return;
             StorePage();
-            var dialog=new SaveFileDialog {Title="Zapisz projekt i ścieżki do materiałów",DefaultExt=".kadr",AddExtension=true,OverwritePrompt=true,Filter="Projekt Custom GUI Creator|*.kadr",FileName="Moje-GUI.kadr"};
+            var dialog=new SaveFileDialog {Title="Save project and media paths",DefaultExt=".kadr",AddExtension=true,OverwritePrompt=true,Filter="Custom GUI Creator project|*.kadr",FileName="My-GUI.kadr"};
             if(dialog.ShowDialog(Window)!=true)return;
             try {
-                if(!dialog.FileName.EndsWith(".kadr",StringComparison.OrdinalIgnoreCase))throw new IOException("Użyj rozszerzenia .kadr.");
+                if(!dialog.FileName.EndsWith(".kadr",StringComparison.OrdinalIgnoreCase))throw new IOException("Save the project with a .kadr extension.");
                 Project.Write(dialog.FileName,pages,activeGui);
                 Window.Title="Custom GUI Creator 1.2   •   "+Path.GetFileName(dialog.FileName);
-                Text("Gesture").Text="Zapisano projekt. Zachowaj pliki źródłowe w ich folderach.";
-            }catch(Exception e){Error("Nie udało się zapisać projektu.\n\n"+e.GetBaseException().Message);}
+                Text("Gesture").Text="Project saved. Keep your media files in their original folders.";
+            }catch(Exception e){Error("Could not save the project.\n\n"+e.GetBaseException().Message);}
         }
         async Task OpenProject(string file) {
             if(Busy || cutting)return;
             if(file==null){
-                var d=new OpenFileDialog{Title="Wczytaj projekt Custom GUI Creator",Filter="Projekt Custom GUI Creator|*.kadr",CheckFileExists=true};
+                var d=new OpenFileDialog{Title="Open a Custom GUI Creator project",Filter="Custom GUI Creator project|*.kadr",CheckFileExists=true};
                 if(d.ShowDialog(Window)!=true)return;
                 file=d.FileName;
             }
             Clip next=null;
             try {
                 var loaded=Project.Read(file,out int number);
-                if(!await Run("Wczytuję projekt…",(progress,token)=>{
+                if(!await Run("Opening project…",(progress,token)=>{
                     next=loaded[number].Open(progress,token);
                 },true))return;
                 clip.Dispose();clip=next;next=null;
                 pages=loaded;activeGui=number;
                 Box("GuiSearch").Clear(); Check("GuiFilter").IsChecked=false;
                 RestorePage();Window.Title="Custom GUI Creator 1.2   •   "+Path.GetFileName(file);
-            }catch(Exception e){Error("Nie udało się wczytać projektu.\n\n"+e.GetBaseException().Message);}
+            }catch(Exception e){Error("Could not open the project.\n\n"+e.GetBaseException().Message);}
             finally{next?.Dispose();}
         }
     }

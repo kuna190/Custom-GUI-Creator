@@ -70,7 +70,7 @@ namespace Kadr {
             return b;
         }
         public static Clip Create() {
-            var clip=new Clip {Name="Księżyc nad jeziorem",IsDemo=true,Width=W,Height=H,Total=4000,Length=4000};
+            var clip=new Clip {Name="Moonlit Lake",IsDemo=true,Width=W,Height=H,Total=4000,Length=4000};
             using(var bg=Scenery()) {
                 for(int k=0;k<60;k++) {
                     var r=new Random(17);

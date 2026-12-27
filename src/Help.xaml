@@ -1,27 +1,27 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Custom GUI Creator   •   Instrukcja" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" Background="#191B27" Foreground="#F6F5FF"
+ Title="Custom GUI Creator   •   Installation" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" Background="#191B27" Foreground="#F6F5FF"
  Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" UseLayoutRounding="True">
  <StackPanel Margin="25">
-  <TextBlock Name="Heading" FontWeight="SemiBold" FontSize="22" Text="Jak wgrać paczkę?"/>
-  <TextBlock Name="Result" Margin="0,9,0,15" Foreground="#B6BAD1" TextWrapping="Wrap" LineHeight="21" Text="Minecraft Java 1.21.10   •   Zaznacz wybrane GUI i wyeksportuj ZIP."/>
+  <TextBlock Name="Heading" FontWeight="SemiBold" FontSize="22" Text="How to install a pack"/>
+  <TextBlock Name="Result" Margin="0,9,0,15" Foreground="#B6BAD1" TextWrapping="Wrap" LineHeight="21" Text="Minecraft Java 1.21.10   •   Check the layouts you want and select Export ZIP."/>
   <Border Background="#242637" CornerRadius="10" Padding="16">
    <StackPanel>
-    <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="1   •   Otwórz folder gry"/>
-    <TextBlock Margin="0,4,0,13" TextWrapping="Wrap" LineHeight="20" Text="W Prism Launcher kliknij instancję prawym przyciskiem i otwórz folder Minecrafta. Znajdziesz w nim foldery mods i resourcepacks."/>
-    <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="2   •   Paczkę ZIP wrzuć do resourcepacks"/>
-    <TextBlock Name="PackOrder" Margin="0,4,0,13" TextWrapping="Wrap" LineHeight="20" Text="Zostaw ZIP bez rozpakowywania. W grze otwórz Opcje → Paczki zasobów i umieść paczkę na górze listy aktywnych."/>
+    <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="1   •   Open the game folder"/>
+    <TextBlock Margin="0,4,0,13" TextWrapping="Wrap" LineHeight="20" Text="In Prism Launcher, right-click your instance and open its Minecraft folder. Look for the mods and resourcepacks folders."/>
+    <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="2   •   Put the ZIP in resourcepacks"/>
+    <TextBlock Name="PackOrder" Margin="0,4,0,13" TextWrapping="Wrap" LineHeight="20" Text="Leave the file zipped. In Minecraft, open Options → Resource Packs. Enable your pack and move it above other GUI packs."/>
     <StackPanel Name="ModHelp">
-     <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="3   •   Zastąp poprzedni mod wersją 1.2"/>
-     <TextBlock TextWrapping="Wrap" Margin="0,4,0,5" LineHeight="20" Text="Zamknij grę. Jeśli obok ZIP-a jest JAR, przenieś go do mods. Przenieś stare wersje moda Kadr poza ten folder. Pozostaw tylko jeden mod Custom GUI Creator."/>
-     <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#B6BAD1" LineHeight="19" Text="Mod jest potrzebny do animacji, rozróżniania rozmiarów skrzyń i zachowania oryginalnego pola 2×2. Działa na kliencie Fabric 1.21.10."/>
+     <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="3   •   Install the Fabric mod if needed"/>
+     <TextBlock TextWrapping="Wrap" Margin="0,4,0,5" LineHeight="20" Text="Close Minecraft. If the editor saved a JAR next to the ZIP, put it in mods. Move older Kadr or duplicate Custom GUI Creator JARs out of that folder."/>
+     <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#B6BAD1" LineHeight="19" Text="Animations, individual chest sizes and the original 2 × 2 crafting area require the client mod for Fabric 1.21.10."/>
     </StackPanel>
    </StackPanel>
   </Border>
-  <TextBlock TextWrapping="Wrap" Margin="0,13,0,18" LineHeight="18" FontSize="12" Foreground="#AEB3CD" Text="Projekt .kadr zapisuje ustawienia i ścieżki do materiałów. Wyłącz wcześniejsze paczki z kreatora w grze, aby pominięte GUI pozostały oryginalne."/>
+  <TextBlock TextWrapping="Wrap" Margin="0,13,0,18" LineHeight="18" FontSize="12" Foreground="#AEB3CD" Text="A .kadr project saves settings and file paths. Disable older packs in Minecraft to remove their effects from unchecked layouts."/>
   <DockPanel>
-   <Button Name="Done" Content="Zamknij" DockPanel.Dock="Right" IsCancel="True" Height="33" Width="92" Background="#C7B4FF" BorderThickness="0" Foreground="#171327"/>
-   <Button Name="SaveJar" Content="Zapisz mod JAR" Height="33" Width="124" Background="#35334B" Foreground="White" BorderThickness="0" Margin="0,0,8,0"/>
-   <Button Name="ShowDir" Content="Otwórz folder" Height="33" Width="120" Background="#35334B" Foreground="White" BorderThickness="0" HorizontalAlignment="Left" Visibility="Collapsed"/>
+   <Button Name="Done" Content="Close" DockPanel.Dock="Right" IsCancel="True" Height="33" Width="92" Background="#C7B4FF" BorderThickness="0" Foreground="#171327"/>
+   <Button Name="SaveJar" Content="Save mod JAR" Height="33" Width="124" Background="#35334B" Foreground="White" BorderThickness="0" Margin="0,0,8,0"/>
+   <Button Name="ShowDir" Content="Open folder" Height="33" Width="120" Background="#35334B" Foreground="White" BorderThickness="0" HorizontalAlignment="Left" Visibility="Collapsed"/>
   </DockPanel>
  </StackPanel>
 </Window>

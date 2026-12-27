@@ -23,13 +23,13 @@ namespace Kadr {
         }
         public string Hint {
             get {
-                if(ChestRows==3) return "Wspólny wygląd skrzyń, beczek i innych okien 9 × 3.";
-                if(ChestRows!=0) return "Dla wszystkich okien skrzyni z układem 9 × "+ChestRows+".";
-                if(Id=="dispenser") return "Dozownik i podajnik mają ten sam układ 3 × 3.";
-                if(Id=="inventory") return "Pole 2 × 2 możesz pozostawić bez zmian. Stół 3 × 3 ma własny edytor.";
-                if(Id=="advancements") return "Tło dotyczy ramki. Drzewko postępów pozostaje widoczne.";
-                if(Id=="crafting_table") return "Stół 3 × 3 jest niezależny od ekwipunku i księgi receptur.";
-                return "Przeciągnij tło, aby zmienić kadr   •   Rolka zmienia skalę";
+                if(ChestRows==3) return "Chests, barrels and other 9 × 3 menus share this layout.";
+                if(ChestRows!=0) return "Applies to all containers that use the 9 × "+ChestRows+" layout.";
+                if(Id=="dispenser") return "Dispensers and droppers share this 3 × 3 layout.";
+                if(Id=="inventory") return "Keep the original 2 × 2 area or edit the crafting table separately.";
+                if(Id=="advancements") return "Only the frame changes. Minecraft draws the advancement tree.";
+                if(Id=="crafting_table") return "The 3 × 3 crafting table has its own background.";
+                return "Drag to reposition   •   Scroll to zoom   •   Double-click to center";
             }
         }
         GuiLayout(string[] p) {

@@ -23,7 +23,7 @@ namespace Kadr {
         public void Dispose() {foreach(var b in Frames) b.Dispose(); Frames.Clear(); Times.Clear();}
         public static void Guard(int w,int h) {
             if(w<=0 || h<=0 || w>30000 || h>30000 || (long)w*h>85000000L)
-                throw new InvalidDataException("Obraz jest zbyt duży. Wybierz mniejszy plik.");
+                throw new InvalidDataException("The image is too large. Choose a smaller file.");
         }
         public static Bitmap Fit(Image image,int count) {
             int w=image.Width,h=image.Height;
@@ -48,7 +48,7 @@ namespace Kadr {
         public static Clip Open(string file,int from,Action<int> progress,CancellationToken cancel,bool oneFrame=false) {
             var clip=new Clip {File=Path.GetFullPath(file),Name=Path.GetFileName(file),Offset=from};
             try {
-                if(!System.IO.File.Exists(clip.File)) throw new FileNotFoundException("Plik nie istnieje.");
+                if(!System.IO.File.Exists(clip.File)) throw new FileNotFoundException("The file does not exist.");
                 var ext=Path.GetExtension(file).ToLowerInvariant();
                 if(ext==".png" || ext==".jpg" || ext==".jpeg" || ext==".bmp" || ext==".gif" || ext==".tif" || ext==".tiff") {
                     using(var fs=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read))
@@ -66,7 +66,7 @@ namespace Kadr {
                             clip.Add(Fit(img,1),0);
                             clip.Length=clip.Total=1000;
                         } else {
-                            if(n>100000) throw new InvalidDataException("Za dużo klatek w pliku GIF.");
+                            if(n>100000) throw new InvalidDataException("This GIF contains too many frames.");
                             byte[] delays=Array.IndexOf(img.PropertyIdList,0x5100)>=0 ? img.GetPropertyItem(0x5100).Value : new byte[0];
                             int[] ends=new int[n];
                             for(int i=0;i<n;++i) {
@@ -74,7 +74,7 @@ namespace Kadr {
                                 clip.Total=checked(clip.Total+(d<=0 ? 100 : Math.Min(60000,d)*10));
                                 ends[i]=clip.Total;
                             }
-                            if(from>=clip.Total) throw new InvalidDataException("Wybierz początek przed końcem GIF-a.");
+                            if(from>=clip.Total) throw new InvalidDataException("Select a start time before the end of the GIF.");
                             clip.Length=Math.Min(clip.Total-from,Limit);
                             int count=Math.Min(n,1+(int)Math.Ceiling(clip.Length*.03));
                             int last=-100;
@@ -92,7 +92,7 @@ namespace Kadr {
                     }
                 } else if(ext==".mp4" || ext==".m4v" || ext==".mov" || ext==".avi" || ext==".wmv" || ext==".mkv" || ext==".webm") {
                     Video.Read(clip,from,progress,cancel,oneFrame);
-                } else throw new InvalidDataException("Wybierz GIF, zdjęcie PNG/JPG lub film MP4.");
+                } else throw new InvalidDataException("Choose an image, a GIF or a supported video file.");
                 cancel.ThrowIfCancellationRequested();
                 progress(100);
                 return clip;
