@@ -1,0 +1,34 @@
+inventory|Ekwipunek|Najczęściej używane|container/inventory|176|166
+chest_3|Skrzynia · 27 pól|Najczęściej używane|container/generic_54|176|167
+chest_6|Duża skrzynia · 54 pola|Najczęściej używane|container/generic_54|176|221
+crafting_table|Stół do craftingu|Najczęściej używane|container/crafting_table|176|166
+shulker_box|Shulker|Najczęściej używane|container/shulker_box|176|167
+furnace|Piec|Najczęściej używane|container/furnace|176|166
+anvil|Kowadło|Najczęściej używane|container/anvil|176|166
+chest_1|Skrzynia · 9 pól|Pojemniki|container/generic_54|176|131
+chest_2|Skrzynia · 18 pól|Pojemniki|container/generic_54|176|149
+chest_4|Skrzynia · 36 pól|Pojemniki|container/generic_54|176|185
+chest_5|Skrzynia · 45 pól|Pojemniki|container/generic_54|176|203
+hopper|Lej|Pojemniki|container/hopper|176|133
+dispenser|Dozownik i podajnik|Pojemniki|container/dispenser|176|166
+crafter|Autocrafter|Pojemniki|container/crafter|176|166
+blast_furnace|Wielki piec|Stanowiska|container/blast_furnace|176|166
+smoker|Wędzarka|Stanowiska|container/smoker|176|166
+brewing_stand|Statyw alchemiczny|Stanowiska|container/brewing_stand|176|166
+smithing|Stół kowalski|Stanowiska|container/smithing|176|166
+enchanting_table|Stół do zaklęć|Stanowiska|container/enchanting_table|176|166
+grindstone|Kamień szlifierski|Stanowiska|container/grindstone|176|166
+stonecutter|Przecinarka|Stanowiska|container/stonecutter|176|166
+cartography_table|Stół kartograficzny|Stanowiska|container/cartography_table|176|166
+loom|Krosno|Stanowiska|container/loom|176|166
+beacon|Magiczna latarnia|Pozostałe okna|container/beacon|230|219
+villager|Handel|Pozostałe okna|container/villager|276|166|512|256
+horse|Wierzchowiec|Pozostałe okna|container/horse|176|166
+creative_items|Przedmioty|Tryb kreatywny|container/creative_inventory/tab_items|195|136
+creative_search|Wyszukiwanie|Tryb kreatywny|container/creative_inventory/tab_item_search|195|136
+creative_inventory|Plecak gracza|Tryb kreatywny|container/creative_inventory/tab_inventory|195|136
+recipe_book|Księga receptur|Dodatkowe|recipe_book|147|166|256|256|1|1
+book|Książka|Dodatkowe|book|192|192
+advancements|Ramka postępów|Dodatkowe|advancements/window|252|140
+gamemode_switcher|Zmiana trybu gry|Dodatkowe|container/gamemode_switcher|125|75|128|128
+demo_background|Okno wersji demo|Dodatkowe|demo_background|248|166

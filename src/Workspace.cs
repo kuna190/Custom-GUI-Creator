@@ -1,0 +1,163 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Threading.Tasks;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace Kadr {
+    internal sealed partial class Studio {
+        GuiPage[] pages=GuiLayout.All.Select(x=>new GuiPage(x)).ToArray();
+        int activeGui;
+        GuiPage Active=>pages[activeGui];
+        bool compact,menuOpen;
+        readonly List<Border> guiRows=new List<Border>();
+        readonly List<CheckBox> guiChecks=new List<CheckBox>();
+        readonly List<TextBlock> guiLabels=new List<TextBlock>();
+        readonly Dictionary<string,TextBlock> headers=new Dictionary<string,TextBlock>();
+        TextBlock emptyList;
+        void SetupWorkspace() {
+            var stack=Get<StackPanel>("GuiRows");
+            for(int i=0;i<pages.Length;++i){
+                int num=i;
+                var layout=pages[i].Layout;
+                if(!headers.ContainsKey(layout.Group)) {
+                    var head=new TextBlock{Text=layout.Group.ToUpperInvariant(),FontSize=10.5,FontWeight=FontWeights.SemiBold,Foreground=Brush("#A6A9C0"),Margin=new Thickness(7,12,0,6)};
+                    headers.Add(layout.Group,head);stack.Children.Add(head);
+                }
+                var border=new Border{CornerRadius=new CornerRadius(7),BorderThickness=new Thickness(1),Margin=new Thickness(0,0,2,2),Padding=new Thickness(7,1,1,1)};
+                var row=new DockPanel();
+                var enable=new CheckBox{Width=24,VerticalAlignment=VerticalAlignment.Center,ToolTip="Uwzględnij w ZIP-ie · "+layout.Title};
+                System.Windows.Automation.AutomationProperties.SetName(enable,"Eksportuj "+layout.Title);
+                var title=new TextBlock{Text=layout.Title,FontSize=12.5,TextTrimming=TextTrimming.CharacterEllipsis,Width=152};
+                var button=new Button{Content=title,Height=30,Padding=new Thickness(0),Background=Brush("#00000000"),BorderThickness=new Thickness(0),ToolTip=layout.Title+"\n"+layout.Hint};
+                button.Click+=async(o,e)=>await GoTo(num);
+                enable.Click+=async(o,e)=>{
+                    bool value=enable.IsChecked==true;
+                    if(value && activeGui!=num && !await GoTo(num)){enable.IsChecked=false;return;}
+                    pages[num].Enabled=value;
+                    RefreshList();
+                };
+                row.Children.Add(enable);row.Children.Add(button);border.Child=row;stack.Children.Add(border);
+                guiRows.Add(border);guiChecks.Add(enable);guiLabels.Add(title);
+            }
+            emptyList=new TextBlock{FontSize=13,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(9,12,7,5),Foreground=Brush("#BFBDD4")};
+            stack.Children.Add(emptyList);
+            Check("Include").Click+=(o,e)=>{Active.Enabled=Check("Include").IsChecked==true;RefreshList();};
+            Btn("GuiNone").Click+=(o,e)=>{foreach(var page in pages)page.Enabled=false; Check("GuiFilter").IsChecked=false;RefreshList();};
+            Box("GuiSearch").TextChanged+=(o,e)=>{RefreshList();Get<ScrollViewer>("GuiScroll").ScrollToTop();};
+            Btn("GuiClearSearch").Click+=(o,e)=>Box("GuiSearch").Clear();
+            Check("GuiFilter").Click+=(o,e)=>RefreshList();
+            Btn("GuiMenu").Click+=(o,e)=>{menuOpen=!menuOpen;LayoutMenu();};
+            Btn("SaveProject").Click+=async(o,e)=>await SaveProject();
+            Btn("OpenProject").Click+=async(o,e)=>await OpenProject(null);
+            Get<Grid>("Work").SizeChanged+=(o,e)=>LayoutMenu();
+            LayoutMenu();
+        }
+        void LayoutMenu() {
+            double width=Get<Grid>("Work").ActualWidth;if(width<=0)width=Window.Width-16;
+            compact=width<1080;
+            if(!compact)menuOpen=false;
+            ((ColumnDefinition)Window.FindName("GuiCol")).Width=new GridLength(compact?0:248);
+            Get<Border>("GuiBar").Visibility=!compact || menuOpen?Visibility.Visible:Visibility.Collapsed;
+            Btn("GuiMenu").Visibility=compact?Visibility.Visible:Visibility.Collapsed;
+            Btn("GuiMenu").Content=menuOpen?"Zamknij listę":"Lista GUI";
+            Text("Product").FontSize=width<930?15:21;
+            Text("Product").Text=width<930?"Custom GUI":"Custom GUI Creator";
+            Btn("OpenProject").Content=width<930?"Otwórz":"Otwórz projekt";
+            Btn("SaveProject").Content=width<930?"Zapisz":"Zapisz projekt";
+            Text("Brand").Visibility=width<1040?Visibility.Collapsed:Visibility.Visible;
+            Text("Game").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+        }
+        void RefreshList() {
+            if(guiRows.Count==0)return;
+            string term=Box("GuiSearch").Text.Trim();
+            bool enabledOnly=Check("GuiFilter").IsChecked==true;
+            int count=pages.Count(p=>p.Enabled);
+            Text("GuiCount").Text=count+" / "+pages.Length;
+            Text("GuiPrompt").Visibility=term==""?Visibility.Visible:Visibility.Collapsed;
+            Btn("GuiClearSearch").Visibility=term==""?Visibility.Collapsed:Visibility.Visible;
+            Btn("GuiNone").IsEnabled=count>0;
+            var shown=new HashSet<string>();
+            for(int i=0;i<pages.Length;i++) {
+                var page=pages[i];bool active=i==activeGui;
+                var layout=page.Layout;
+                string extra=layout.ChestRows==3?" beczka ender pojedyncza barrel":layout.ChestRows==6?" podwójna":layout.Id=="inventory"?" crafting 2×2":layout.Id=="crafting_table"?" crafting 3×3":layout.Id=="villager"?" wieśniak":layout.Id=="horse"?" koń":layout.Id=="hopper"?" lejek":"";
+                string hay=layout.Title+" "+layout.Group+" "+layout.Id+extra;
+                bool visible=(!enabledOnly || page.Enabled) && hay.IndexOf(term,StringComparison.CurrentCultureIgnoreCase)>=0;
+                if(visible)shown.Add(layout.Group);
+                guiRows[i].Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+                guiRows[i].Background=active?Brush("#35304F"):Brush("#00000000");
+                guiRows[i].BorderBrush=active?Brush("#7960B5"):Brush("#00000000");
+                guiLabels[i].Foreground=Brush(active?"#F2EBFF":page.Enabled?"#86E9D2":"#C9CADB");
+                guiChecks[i].IsChecked=page.Enabled;
+            }
+            foreach(var head in headers)head.Value.Visibility=shown.Contains(head.Key)?Visibility.Visible:Visibility.Collapsed;
+            emptyList.Visibility=shown.Count==0?Visibility.Visible:Visibility.Collapsed;
+            emptyList.Text=enabledOnly && count==0?"Nic nie wybrano. Wyłącz filtr i zaznacz GUI.":"Brak wyników. Zmień wyszukiwanie lub filtr.";
+            Check("Include").IsChecked=Active.Enabled;
+            Check("Include").Content=Active.Enabled?"W paczce ZIP":"Dodaj do ZIP";
+            Check("Include").Foreground=Brush(Active.Enabled?"#88E6D1":"#CFC9EB");
+            Text("GuiTitle").Text=Active.Layout.Title;
+            Text("GuiTitle").ToolTip=Active.Layout.Hint;
+            Btn("Export").IsEnabled=count>0;
+            Btn("Export").ToolTip=count==0?"Najpierw zaznacz co najmniej jedno GUI.":"Zapisz wybrane GUI ("+count+") w jednej paczce ZIP.";
+            Btn("GuiMenu").ToolTip="Wybrane GUI: "+count;
+        }
+        void StorePage() {
+            Active.Options=settings.Copy();Active.Media=clip.File??"";
+            Active.Offset=clip.Offset;Active.Position=position;Active.Playing=playing;
+            Active.Avatar=Check("Avatar").IsChecked==true;
+        }
+        void RestorePage() {
+            var p=Active;
+            settings=p.Options.Copy();
+            syncing=true;
+            Slide("Zoom").Value=settings.Zoom*100;Slide("Shade").Value=settings.Shade;
+            Slide("Dim").Value=settings.Dim;Slide("Speed").Value=settings.Speed*100;
+            Check("TitleBg").IsChecked=settings.TitleBg;
+            Check("Avatar").IsChecked=p.Avatar;
+            Check("Still").IsChecked=settings.Still;Check("Pixel").IsChecked=settings.Pixel;
+            syncing=false;
+            SetRange(settings.Start,settings.End==0?clip.Length:settings.End);
+            position=Clamp(p.Position,0,plan.Duration-1);playing=p.Playing && clip.Motion && !settings.Still;
+            clock.Restart();Draw(true);RefreshList();
+        }
+        async Task<bool> GoTo(int index) {
+            if(Busy || cutting)return false;
+            if(index!=activeGui){
+                if(!await ApplyTrim())return false;
+                StorePage();
+                var target=pages[index];
+                if(clip.File!=target.Media || clip.Offset!=target.Offset){
+                    Clip next=null;
+                    if(!await Run("Wczytuję GUI · "+target.Layout.Title,(progress,token)=>next=target.Open(progress,token),true)){
+                        next?.Dispose();RefreshList();return false;
+                    }
+                    clip.Dispose();clip=next;
+                }
+                activeGui=index;RestorePage();
+            }
+            if(compact){menuOpen=false;LayoutMenu();}
+            return true;
+        }
+        async Task Export() {
+            if(Busy || cutting)return;
+            if(!pages.Any(p=>p.Enabled)){Error("Zaznacz GUI, które chcesz zapisać.");return;}
+            if(Active.Enabled && !await ApplyTrim())return;
+            StorePage();
+            var export=pages.Where(x=>x.Enabled).Select(x=>x.Snapshot()).ToArray();
+            string title=export.Length==1?export[0].Layout.Id:"GUI-"+export.Length;
+            var d=new SaveFileDialog {Title="Zapisz wybrane GUI",Filter="Paczka zasobów Minecraft|*.zip",DefaultExt=".zip",AddExtension=true,OverwritePrompt=true,FileName="CustomGUI-"+title+".zip"};
+            if(d.ShowDialog(Window)!=true)return;
+            string file=d.FileName;
+            if(!string.Equals(Path.GetExtension(file),".zip",StringComparison.OrdinalIgnoreCase)){Error("Nazwa paczki musi kończyć się na .zip.");return;}
+            string mod=null;
+            if(await Run("Zapisuję wybrane GUI ("+export.Length+")…",(progress,token)=>mod=Pack.ExportMany(file,export,progress,token)))Help(file,mod);
+        }
+    }
+}
