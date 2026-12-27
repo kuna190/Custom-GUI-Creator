@@ -125,8 +125,10 @@ class Suite {
     }
     [STAThread] static int Main() {
         try {
+            Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.GetCultureInfo("en-US");
             var app=new Application();
             var editor=new Studio();var main=editor.Window;
+            Check(((TextBlock)main.FindName("GuiTitle")).Text=="Inventory","English inventory");
             Capture("main",main);
             var list=(StackPanel)main.FindName("GuiRows");
             var toggles=list.Children.OfType<Border>().Select(b=>(CheckBox)((DockPanel)b.Child).Children[0]).ToArray();
@@ -134,6 +136,7 @@ class Suite {
             toggles[1].IsChecked=true; Press(toggles[1]);
             Check(((TextBlock)main.FindName("GuiTitle")).Text.Contains("27") && ((Button)main.FindName("Export")).IsEnabled,"chest selected");
             ((Slider)main.FindName("Zoom")).Value=135;
+            Check(((TextBlock)main.FindName("GuiTitle")).Text=="Chest · 27 slots","English chest");
             Capture("chest",main);
             toggles[2].IsChecked=true;Press(toggles[2]);
             Check(((Slider)main.FindName("Zoom")).Value==100,"separate GUI zoom");
@@ -165,6 +168,8 @@ class Suite {
             Check(!((Button)main.FindName("CutOK")).IsEnabled,"bad cut range");
             ((TextBox)main.FindName("CutFrom")).Text="1,35";
             Check(((Button)main.FindName("CutOK")).IsEnabled,"fixed cut range");
+            ((TextBox)main.FindName("CutFrom")).Text="1.35";
+            Check(((Button)main.FindName("CutOK")).IsEnabled,"English decimal input");
             Capture("trim",main);
             main.Width=852;main.Height=575;Capture("smallTrim",main);
             Press((Button)main.FindName("CutCancel"));

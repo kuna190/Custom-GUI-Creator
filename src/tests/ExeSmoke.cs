@@ -15,7 +15,7 @@ class ExeSmoke {
     static void Require(bool ok,string detail) { if(!ok) throw new Exception(detail); }
     static void Click(ButtonBase b){ b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); }
     [STAThread] public static int Main(string[] args) {
-        Thread.CurrentThread.CurrentCulture=CultureInfo.GetCultureInfo("pl-PL");
+        Thread.CurrentThread.CurrentCulture=CultureInfo.GetCultureInfo("en-US");
         var app=new Application {ShutdownMode=ShutdownMode.OnExplicitShutdown};
         var assembly=Assembly.LoadFrom(Path.GetFullPath(args[0]));
         var studio=assembly.GetType("Kadr.Studio",true);
