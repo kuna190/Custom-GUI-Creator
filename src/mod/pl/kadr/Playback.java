@@ -10,17 +10,22 @@ import net.minecraft.class_3298;
 
 /** Resolve only the requested window. All atlas pages must belong to its own pack. */
 public final class Playback {
-    private static class_2960 id(String namespace,String path) {return class_2960.method_60655(namespace,path);}
+    private static class_2960 id(String namespace,String path) {return Objects.requireNonNull(class_2960.method_43902(namespace,path));}
     private static final class_2960 CHEST=id("minecraft","textures/gui/container/generic_54.png");
     private static final Map<class_2960,Slot> regular=new HashMap<>();
     private static final Slot[] boxes=new Slot[7];
+    // Older sheets also store progress bars, buttons and other game sprites.
+    // Draw just the panel through the client so those extra regions survive.
+    private static final Set<String> layers;
 
     public record Window(String key,class_2960 texture,int width,int height,int u,int v,int tw,int th) {}
     public record Tile(class_2960 texture,int u,int v,int width,int height,boolean keep) {}
     private record Clip(Timeline timeline, class_2960[] sheets, long start,boolean keep) {}
     static {
-        try(var stream=Playback.class.getResourceAsStream("/gui.txt");
+        try(var layerFile=Playback.class.getResourceAsStream("/layers.txt");
+            var stream=Playback.class.getResourceAsStream("/gui.txt");
             var lines=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8))) {
+            layers=Set.of(new String(layerFile.readAllBytes(),StandardCharsets.UTF_8).trim().split(","));
             for(String line;(line=lines.readLine())!=null;) {
                 if(line.isBlank())continue;
                 var p=line.split("\\|");
@@ -68,11 +73,11 @@ public final class Playback {
     // Kadr 1.0 and 1.1 still use the original inventory manifest.
     private static Clip read(class_3300 resources,Object owner)throws IOException{
         Clip keep=load(resources,owner,"inventory_keep",true);
-        return keep!=null?keep:load(resources,owner,"inventory",false);
+        return keep!=null?keep:load(resources,owner,"inventory",layers.contains("inventory"));
     }
     private static final class Slot {
         final Window window;
-        Object owner,routeOwner;
+        Object owner,routeOwner,layerOwner;
         class_3300 manager;
         long nextCheck;
         Clip current;
@@ -85,9 +90,11 @@ public final class Playback {
                     Object below=base==null?null:base.method_45304();
                     boolean inventory=window.key().equals("inventory"),chest=window.texture().equals(CHEST);
                     Object route=(inventory||chest)?resources.method_14486(manifest(inventory?"inventory_keep":window.key())).map(p->p.method_45304()).orElse(null):null;
-                    if(manager!=resources || below!=owner || route!=routeOwner) {
-                        manager=resources;owner=below;routeOwner=route;
-                        current=inventory?read(resources,below):load(resources,below,window.key(),chest);
+                    boolean layer=layers.contains(window.key());
+                    Object panel=layer?resources.method_14486(manifest(window.key())).map(p->p.method_45304()).orElse(null):null;
+                    if(manager!=resources || below!=owner || route!=routeOwner || panel!=layerOwner) {
+                        manager=resources;owner=below;routeOwner=route;layerOwner=panel;
+                        current=inventory?read(resources,below):load(resources,below,window.key(),chest||layer);
                     }
                 } catch(IOException | RuntimeException badPack) {current=null;manager=null;}
             }
