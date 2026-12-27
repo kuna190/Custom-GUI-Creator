@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "pl.kadr.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": [ "InventoryMixin" ],
+  "compatibilityLevel": "JAVA_@JAVA@",
+  "client": [ "@MIXIN@" ],
   "injectors": { "defaultRequire": 1 }
 }
