@@ -12,6 +12,9 @@ using Microsoft.Win32;
 namespace Kadr {
     internal sealed partial class Studio {
         GuiPage[] pages=GuiLayout.All.Select(x=>new GuiPage(x)).ToArray();
+        GameTarget target=GameTarget.Default;
+        ComboBox gamePicker=>Get<ComboBox>("Game");
+        bool Included(GuiPage page)=>page.Enabled && target.Supports(page.Layout);
         int activeGui;
         GuiPage Active=>pages[activeGui];
         bool compact,menuOpen;
@@ -21,6 +24,13 @@ namespace Kadr {
         readonly Dictionary<string,TextBlock> headers=new Dictionary<string,TextBlock>();
         TextBlock emptyList;
         void SetupWorkspace() {
+            gamePicker.ItemsSource=GameTarget.All;
+            gamePicker.SelectedItem=target;
+            gamePicker.SelectionChanged+=(o,e)=>{
+                if(!(gamePicker.SelectedItem is GameTarget chosen) || chosen==target)return;
+                target=chosen;
+                RefreshList();Update();
+            };
             var stack=Get<StackPanel>("GuiRows");
             for(int i=0;i<pages.Length;++i){
                 int num=i;
@@ -66,46 +76,54 @@ namespace Kadr {
             Get<Border>("GuiBar").Visibility=!compact || menuOpen?Visibility.Visible:Visibility.Collapsed;
             Btn("GuiMenu").Visibility=compact?Visibility.Visible:Visibility.Collapsed;
             Btn("GuiMenu").Content=menuOpen?"Close list":"Layouts";
-            Text("Product").FontSize=width<930?15:21;
-            Text("Product").Text=width<930?"Custom GUI":"Custom GUI Creator";
-            Btn("OpenProject").Content=width<930?"Open":"Open project";
-            Btn("SaveProject").Content=width<930?"Save":"Save project";
-            Text("Brand").Visibility=width<1040?Visibility.Collapsed:Visibility.Visible;
-            Text("Game").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+            bool narrow=width<1030;
+            Text("Product").FontSize=narrow?15:21;
+            Text("Product").Text=narrow?"Custom GUI":"Custom GUI Creator";
+            Btn("OpenProject").Content=narrow?"Open":"Open project";
+            Btn("SaveProject").Content=narrow?"Save":"Save project";
+            Btn("Help").Content=narrow?"Install":"Installation";
+            Text("Brand").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+            Text("GameLabel").Visibility=width<1120?Visibility.Collapsed:Visibility.Visible;
+            Get<Image>("Mark").Visibility=width<900?Visibility.Collapsed:Visibility.Visible;
         }
         void RefreshList() {
             if(guiRows.Count==0)return;
             string term=Box("GuiSearch").Text.Trim();
             bool enabledOnly=Check("GuiFilter").IsChecked==true;
-            int count=pages.Count(p=>p.Enabled);
-            Text("GuiCount").Text=count+" / "+pages.Length;
+            int count=pages.Count(Included);
+            Text("GuiCount").Text=count+" / "+pages.Count(p=>target.Supports(p.Layout));
             Text("GuiPrompt").Visibility=term==""?Visibility.Visible:Visibility.Collapsed;
             Btn("GuiClearSearch").Visibility=term==""?Visibility.Collapsed:Visibility.Visible;
-            Btn("GuiNone").IsEnabled=count>0;
+            Btn("GuiNone").IsEnabled=pages.Any(p=>p.Enabled);
             var shown=new HashSet<string>();
             for(int i=0;i<pages.Length;i++) {
                 var page=pages[i];bool active=i==activeGui;
                 var layout=page.Layout;
                 string extra=layout.ChestRows==3?" barrel ender single chest":layout.ChestRows==6?" double chest":layout.Id=="inventory"?" crafting 2×2":layout.Id=="crafting_table"?" crafting 3×3":layout.Id=="villager"?" villager trade":layout.Id=="horse"?" horse donkey mule":layout.Id=="hopper"?" hopper":"";
                 string hay=layout.Title+" "+layout.Group+" "+layout.Id+extra;
-                bool visible=(!enabledOnly || page.Enabled) && hay.IndexOf(term,StringComparison.CurrentCultureIgnoreCase)>=0;
+                bool supported=target.Supports(layout);
+                bool visible=(!enabledOnly || Included(page)) && hay.IndexOf(term,StringComparison.CurrentCultureIgnoreCase)>=0;
                 if(visible)shown.Add(layout.Group);
+                guiChecks[i].IsEnabled=supported;
+                guiLabels[i].Text=supported?layout.Title:layout.Title+" · 1.20.4+";
+                guiRows[i].Opacity=supported?1:.6;
                 guiRows[i].Visibility=visible?Visibility.Visible:Visibility.Collapsed;
                 guiRows[i].Background=active?Brush("#35304F"):Brush("#00000000");
                 guiRows[i].BorderBrush=active?Brush("#7960B5"):Brush("#00000000");
                 guiLabels[i].Foreground=Brush(active?"#F2EBFF":page.Enabled?"#86E9D2":"#C9CADB");
-                guiChecks[i].IsChecked=page.Enabled;
+                guiChecks[i].IsChecked=Included(page);
             }
             foreach(var head in headers)head.Value.Visibility=shown.Contains(head.Key)?Visibility.Visible:Visibility.Collapsed;
             emptyList.Visibility=shown.Count==0?Visibility.Visible:Visibility.Collapsed;
             emptyList.Text=enabledOnly && count==0?"No layouts selected. Clear the filter and check a layout.":"No matches. Change your search or filter.";
-            Check("Include").IsChecked=Active.Enabled;
-            Check("Include").Content=Active.Enabled?"In ZIP":"Add to ZIP";
-            Check("Include").Foreground=Brush(Active.Enabled?"#88E6D1":"#CFC9EB");
+            Check("Include").IsEnabled=target.Supports(Active.Layout);
+            Check("Include").IsChecked=Included(Active);
+            Check("Include").Content=!target.Supports(Active.Layout)?"Unavailable":Active.Enabled?"In ZIP":"Add to ZIP";
+            Check("Include").Foreground=Brush(Included(Active)?"#88E6D1":"#CFC9EB");
             Text("GuiTitle").Text=Active.Layout.Title;
             Text("GuiTitle").ToolTip=Active.Layout.Hint;
             Btn("Export").IsEnabled=count>0;
-            Btn("Export").ToolTip=count==0?"Check at least one layout to export.":"Export selected layouts ("+count+") in one ZIP.";
+            Btn("Export").ToolTip=count==0?"Check at least one layout to export.":"Export "+count+" selected layout(s) for Minecraft "+target.Game+".";
             Btn("GuiMenu").ToolTip="Selected layouts — "+count;
         }
         void StorePage() {
@@ -147,17 +165,18 @@ namespace Kadr {
         }
         async Task Export() {
             if(Busy || cutting)return;
-            if(!pages.Any(p=>p.Enabled)){Error("Check the layouts you want to export.");return;}
-            if(Active.Enabled && !await ApplyTrim())return;
+            if(!pages.Any(Included)){Error("Check the layouts you want to export.");return;}
+            if(Included(Active) && !await ApplyTrim())return;
             StorePage();
-            var export=pages.Where(x=>x.Enabled).Select(x=>x.Snapshot()).ToArray();
+            var version=target;
+            var export=pages.Where(Included).Select(x=>x.Snapshot()).ToArray();
             string title=export.Length==1?export[0].Layout.Id:"GUI-"+export.Length;
-            var d=new SaveFileDialog {Title="Export selected layouts",Filter="Minecraft resource pack|*.zip",DefaultExt=".zip",AddExtension=true,OverwritePrompt=true,FileName="CustomGUI-"+title+".zip"};
+            var d=new SaveFileDialog {Title="Export for Minecraft "+version.Game,Filter="Minecraft resource pack|*.zip",DefaultExt=".zip",AddExtension=true,OverwritePrompt=true,FileName="CustomGUI-"+title+"-"+version.Game+".zip"};
             if(d.ShowDialog(Window)!=true)return;
             string file=d.FileName;
             if(!string.Equals(Path.GetExtension(file),".zip",StringComparison.OrdinalIgnoreCase)){Error("The pack filename must end in .zip.");return;}
             string mod=null;
-            if(await Run("Exporting layouts ("+export.Length+")…",(progress,token)=>mod=Pack.ExportMany(file,export,progress,token)))Help(file,mod);
+            if(await Run("Exporting layouts ("+export.Length+")…",(progress,token)=>mod=Pack.ExportMany(file,export,progress,token,version)))Help(file,mod);
         }
     }
 }

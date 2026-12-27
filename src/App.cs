@@ -10,8 +10,8 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Custom GUI Creator")]
 [assembly: AssemblyDescription("Custom backgrounds for Minecraft Java Edition")]
 [assembly: AssemblyProduct("Custom GUI Creator")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace Kadr {
     public static class App {

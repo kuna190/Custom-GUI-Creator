@@ -3,7 +3,7 @@
  Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" UseLayoutRounding="True">
  <StackPanel Margin="25">
   <TextBlock Name="Heading" FontWeight="SemiBold" FontSize="22" Text="How to install a pack"/>
-  <TextBlock Name="Result" Margin="0,9,0,15" Foreground="#B6BAD1" TextWrapping="Wrap" LineHeight="21" Text="Minecraft Java 1.21.10   •   Check the layouts you want and select Export ZIP."/>
+  <TextBlock Name="Result" Margin="0,9,0,15" Foreground="#B6BAD1" TextWrapping="Wrap" LineHeight="21" Text="Check the layouts you want and select Export ZIP."/>
   <Border Background="#242637" CornerRadius="10" Padding="16">
    <StackPanel>
     <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="1   •   Open the game folder"/>
@@ -13,7 +13,7 @@
     <StackPanel Name="ModHelp">
      <TextBlock FontWeight="SemiBold" Foreground="#CEBCFF" Text="3   •   Install the Fabric mod if needed"/>
      <TextBlock TextWrapping="Wrap" Margin="0,4,0,5" LineHeight="20" Text="Close Minecraft. If the editor saved a JAR next to the ZIP, put it in mods. Move older Kadr or duplicate Custom GUI Creator JARs out of that folder."/>
-     <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#B6BAD1" LineHeight="19" Text="Animations, individual chest sizes and the original 2 × 2 crafting area require the client mod for Fabric 1.21.10."/>
+     <TextBlock Name="ModVersion" TextWrapping="Wrap" FontSize="13" Foreground="#B6BAD1" LineHeight="19" Text="Animations, individual chest sizes and the original 2 × 2 crafting area require the matching Fabric mod."/>
     </StackPanel>
    </StackPanel>
   </Border>

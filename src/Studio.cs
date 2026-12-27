@@ -110,6 +110,7 @@ namespace Kadr {
             Window.PreviewKeyDown+=async(o,e)=>{
                 if(Busy) { if(e.Key==Key.Escape) job?.Cancel(); return; }
                 if(cutting) {CutKey(e);return;}
+                if(gamePicker.IsDropDownOpen || (gamePicker.IsKeyboardFocusWithin && e.Key==Key.Space))return;
                 if(e.Key==Key.Escape && menuOpen){menuOpen=false;LayoutMenu();e.Handled=true;return;}
                 if(Keyboard.FocusedElement==Box("GuiSearch") && (e.Key==Key.Space || e.Key==Key.Enter))return;
                 bool typing=Keyboard.FocusedElement is TextBox;
@@ -182,7 +183,7 @@ namespace Kadr {
             Get<DockPanel>("InventoryTools").Visibility=activeGui==0?Visibility.Visible:Visibility.Collapsed;
             Select("CraftGroup",settings.KeepCraft?1:0);
             var hint=Text("Gesture");
-            hint.Text=settings.KeepCraft?"The original 2 × 2 crafting area requires the client mod.":Active.Layout.Hint;
+            hint.Text=!target.Supports(Active.Layout)?"Crafter is unavailable in this version. Your edits are saved.":settings.KeepCraft?"The original 2 × 2 crafting area requires the client mod.":Active.Layout.Hint;
             hint.ToolTip=hint.Text;
             settings.TitleBg=Check("TitleBg").IsChecked==true;
             Check("TitleBg").Visibility=(activeGui==0?!settings.KeepCraft:settings.Gui.Labels.Count>0)?Visibility.Visible:Visibility.Collapsed;
@@ -208,7 +209,10 @@ namespace Kadr {
             Get<Grid>("TrimBar").Visibility=clip.Motion || clip.Total>clip.Length || clip.Offset>0 ? Visibility.Visible : Visibility.Collapsed;
             Btn("Cut").Visibility=Get<Grid>("TrimBar").Visibility;
             Text("TrimHint").Text=clip.Motion||clip.Total>clip.Length||clip.Offset>0?"Start and end in seconds   •   Up to 12 s":"Still image";
-            Text("Summary").Text=active ? plan.Count+" frames   •   "+plan.ActualFps.ToString("0.#")+" FPS   •   ~"+plan.TextureMb.ToString("0.#")+" MB in game\n"+(plan.Limited?"FPS reduced to fit the texture memory limit.":"ZIP + client mod for Fabric 1.21.10") : (settings.Routed?"Still image   •   Requires the client mod":"Static ZIP   •   No mod required")+(clip.Motion?"\nUse the slider to pick a frame.":"");
+            string requirement="ZIP + Fabric mod for "+target.Game;
+            Text("Summary").Text=!target.Supports(Active.Layout)?"Excluded from Minecraft "+target.Game+"\nSelect 1.20.4 or newer for this layout."
+                :active ? plan.Count+" frames   •   "+plan.ActualFps.ToString("0.#")+" FPS   •   ~"+plan.TextureMb.ToString("0.#")+" MB in game\n"+(plan.Limited?"FPS reduced to fit the texture memory limit.":requirement)
+                : (target.Routed(settings)?requirement:"Static ZIP   •   No mod required")+(clip.Motion?"\nUse the slider to pick a frame.":"");
             Text("Summary").Foreground=Brush(active&&plan.Limited?"#F2C08F":"#B7BBD4");
             Btn("Play").IsEnabled=active;
             syncing=true;
@@ -297,9 +301,13 @@ namespace Kadr {
         }
         void Help(string zip=null,string mod=null) {
             StorePage();var dialog=App.WindowFrom("help.xaml");dialog.Owner=Window;
+            var result=(TextBlock)dialog.FindName("Result");
+            result.Text="Minecraft "+target+"   •   "+result.Text;
+            var modVersion=(TextBlock)dialog.FindName("ModVersion");
+            modVersion.Text=target.Game=="1.20.1"?"Use Fabric 1.20.1. Some still images also need the mod to preserve buttons and progress bars.":modVersion.Text+" Use Fabric "+target.Game+".";
             if(zip!=null) {
                 ((TextBlock)dialog.FindName("Heading")).Text="Your pack is ready";
-                ((TextBlock)dialog.FindName("Result")).Text=Path.GetFileName(zip)+"   •   "+(new FileInfo(zip).Length/1048576.0).ToString("0.##")+" MB"+(mod==null?"   •   No mod required":"\nThe Fabric mod is in the same folder.");
+                result.Text=Path.GetFileName(zip)+"   •   "+(new FileInfo(zip).Length/1048576.0).ToString("0.##")+" MB   •   "+target+(mod==null?"\nNo mod required.":"\nIn the same folder    "+Path.GetFileName(mod));
                 ((StackPanel)dialog.FindName("ModHelp")).Visibility=mod==null?Visibility.Collapsed:Visibility.Visible;
                 var show=(Button)dialog.FindName("ShowDir");
                 show.Visibility=Visibility.Visible;
@@ -309,11 +317,11 @@ namespace Kadr {
                 };
             }
             ((Button)dialog.FindName("SaveJar")).Click+=(o,e)=>{
-                var d=new SaveFileDialog{Title="Save the Fabric mod to your mods folder",Filter="Fabric mod|*.jar",DefaultExt=".jar",FileName=Pack.ModName,OverwritePrompt=true};
+                var d=new SaveFileDialog{Title="Save the Fabric mod for "+target.Game+" to your mods folder",Filter="Fabric mod|*.jar",DefaultExt=".jar",FileName=target.ModName,OverwritePrompt=true};
                 if(d.ShowDialog(dialog)!=true) return;
                 try {
                     if(!d.FileName.EndsWith(".jar",StringComparison.OrdinalIgnoreCase)) throw new IOException("Save the mod as a .jar file.");
-                    Pack.WriteMod(d.FileName,true); MessageBox.Show(dialog,"Mod saved. Restart Minecraft with Fabric 1.21.10.","Custom GUI Creator");
+                    Pack.WriteMod(d.FileName,target,true); MessageBox.Show(dialog,"Mod saved. Restart Minecraft with Fabric "+target.Game+".","Custom GUI Creator");
                 } catch(Exception ex) {MessageBox.Show(dialog,ex.Message,"Custom GUI Creator");}
             };
             bool resume=playing;playing=false;

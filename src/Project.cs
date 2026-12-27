@@ -10,13 +10,13 @@ using Microsoft.Win32;
 namespace Kadr {
     internal static class Project {
         static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
-        public static void Write(string file,GuiPage[] pages,int index) {
+        public static void Write(string file,GuiPage[] pages,int index,GameTarget target) {
             var temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 using(var writer=XmlWriter.Create(temp,new XmlWriterSettings{Indent=true})) {
                     void Attr(string name,object value)=>writer.WriteAttributeString(name,Convert.ToString(value,Inv));
                     writer.WriteStartElement("Kadr");
-                    Attr("format",12);Attr("active",pages[index].Layout.Id);
+                    Attr("format",13);Attr("game",target.Game);Attr("active",pages[index].Layout.Id);
                     foreach(var page in pages) {
                         var s=page.Options;
                         writer.WriteStartElement("gui");
@@ -40,12 +40,13 @@ namespace Kadr {
                 throw new InvalidDataException("Use a local path for the source file.");
             return Path.GetFullPath(path);
         }
-        public static GuiPage[] Read(string file,out int index) {
+        public static GuiPage[] Read(string file,out int index,out GameTarget target) {
             var doc=new XmlDocument{XmlResolver=null};
             using(var reader=XmlReader.Create(file,new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=512000}))doc.Load(reader);
             var root=doc.DocumentElement;
-            if(root==null || root.Name!="Kadr" || root.GetAttribute("format")!="12")
-                throw new InvalidDataException("Choose a Custom GUI Creator 1.2 project.");
+            if(root==null || root.Name!="Kadr" || (root.GetAttribute("format")!="12" && root.GetAttribute("format")!="13"))
+                throw new InvalidDataException("Choose a Custom GUI Creator 1.2 or 1.3 project.");
+            target=root.GetAttribute("format")=="12"?GameTarget.Default:GameTarget.Find(root.GetAttribute("game"));
             var pages=GuiLayout.All.Select(x=>new GuiPage(x)).ToArray();
             index=Array.FindIndex(pages,x=>x.Layout.Id==root.GetAttribute("active"));
             if(index<0)throw new InvalidDataException("The project contains an unknown layout.");
@@ -84,8 +85,8 @@ namespace Kadr {
             if(dialog.ShowDialog(Window)!=true)return;
             try {
                 if(!dialog.FileName.EndsWith(".kadr",StringComparison.OrdinalIgnoreCase))throw new IOException("Save the project with a .kadr extension.");
-                Project.Write(dialog.FileName,pages,activeGui);
-                Window.Title="Custom GUI Creator 1.2   •   "+Path.GetFileName(dialog.FileName);
+                Project.Write(dialog.FileName,pages,activeGui,target);
+                Window.Title="Custom GUI Creator 1.3   •   "+Path.GetFileName(dialog.FileName);
                 Text("Gesture").Text="Project saved. Keep your media files in their original folders.";
             }catch(Exception e){Error("Could not save the project.\n\n"+e.GetBaseException().Message);}
         }
@@ -98,14 +99,15 @@ namespace Kadr {
             }
             Clip next=null;
             try {
-                var loaded=Project.Read(file,out int number);
+                var loaded=Project.Read(file,out int number,out var game);
                 if(!await Run("Opening project…",(progress,token)=>{
                     next=loaded[number].Open(progress,token);
                 },true))return;
                 clip.Dispose();clip=next;next=null;
-                pages=loaded;activeGui=number;
+                pages=loaded;activeGui=number;target=game;
+                gamePicker.SelectedItem=game;
                 Box("GuiSearch").Clear(); Check("GuiFilter").IsChecked=false;
-                RestorePage();Window.Title="Custom GUI Creator 1.2   •   "+Path.GetFileName(file);
+                RestorePage();Window.Title="Custom GUI Creator 1.3   •   "+Path.GetFileName(file);
             }catch(Exception e){Error("Could not open the project.\n\n"+e.GetBaseException().Message);}
             finally{next?.Dispose();}
         }
